@@ -180,6 +180,7 @@ textarea{width:100%;height:68px;resize:vertical;border:1.5px solid #d9dadd;borde
     <a class="tab" href="#trucks" data-tab="trucks">Trucks</a>
     <a class="tab" href="#orders" data-tab="orders">Orders <span class="n" id="openN" hidden></span></a>
     <a class="tab" href="#stores" data-tab="stores">Stores board</a>
+    <a class="tab" href="#production" data-tab="production">Production</a>
   </nav>
   <a class="sync" id="sync" href="#upload" title="Update the schedule" hidden><span class="dot" id="syncDot"></span><span id="syncText"></span></a>
   <button class="tab install" id="installBtn" type="button" hidden>Install app</button>
@@ -423,6 +424,12 @@ const live = {
     const { error } = await S.sb.from('shop_floor_orders').update({ status: status }).eq('id', id);
     if (error) throw error;
   },
+  async loadOrdersSince(iso) {
+    const { data, error } = await S.sb.from('shop_floor_orders').select('*, shop_floor_order_items(*)')
+      .gte('created_at', iso).order('created_at', { ascending: true }).limit(5000);
+    if (error) throw error;
+    return (data || []).map((o) => Object.assign({}, o, { items: o.shop_floor_order_items || [] }));
+  },
   async uploadSchedule(secret, fileName, rows) {
     const { data, error } = await S.sb.rpc('sync_production_schedule', { p_secret: secret, p_source: fileName, p_rows: rows, p_force: true });
     if (error) throw error;
@@ -438,6 +445,7 @@ const demo = {
     const since = startOfDay();
     return this.all().filter((o) => o.status === 'ordered' || o.status === 'picked' || new Date(o.created_at) >= since);
   },
+  async loadOrdersSince(iso) { return this.all().filter((o) => o.created_at >= iso); },
   async placeOrder(order, items) {
     const list = this.all(); const id = Date.now();
     list.push(Object.assign({}, order, { id: id, status: 'ordered', created_at: new Date().toISOString(), picked_at: null, issued_at: null, cancelled_at: null,
@@ -475,6 +483,7 @@ async function refreshOrders() {
     if (S.view === 'orders') renderOrders();
     else if (S.view === 'stores') renderStores();
     else if (S.view === 'trucks') renderTruckGrid();
+    else if (S.view === 'production') renderProduction();
   } catch (e) { console.error(e); toast('Could not load orders: ' + (e.message || e), true); }
 }
 
@@ -859,6 +868,117 @@ function chime(force) {
   } catch (e) { /* no audio */ }
 }
 
+/* ---------------------------- production view ---------------------- */
+const PROD = { period: ls('sfp_prod_period') || 'week', tripMins: Number(ls('sfp_trip_mins')) || 10, seq: 0 };
+function isoWeekOf(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - y0) / 86400000 + 1) / 7);
+}
+function minsBetween(a, b) { return (new Date(b) - new Date(a)) / 60000; }
+function median(xs) { if (!xs.length) return null; const v = xs.slice().sort((a, b) => a - b); const m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
+function fmtMins(m) {
+  if (m == null) return '—';
+  if (m < 1) return 'under 1 min';
+  if (m < 60) return Math.round(m) + ' min';
+  const h = Math.floor(m / 60), r = Math.round(m % 60);
+  return h + ' h' + (r ? ' ' + r + ' min' : '');
+}
+function periodStart(key) {
+  const now = new Date();
+  if (key === 'today') return startOfDay();
+  if (key === 'month') return new Date(now.getTime() - 30 * 86400000);
+  const d = startOfDay(); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return d;   // Monday
+}
+async function renderProduction() {
+  const seq = ++PROD.seq;
+  if (!$('#prodRoot')) app.innerHTML = '<div id="prodRoot"><p class="lede">Loading…</p></div>';
+  let all;
+  try { all = await api().loadOrdersSince(new Date(Date.now() - 45 * 86400000).toISOString()); }
+  catch (e) { console.error(e); if (seq === PROD.seq) $('#prodRoot').innerHTML = `<div class="warn">Could not load orders: ${esc(e.message || e)}</div>`; return; }
+  if (seq !== PROD.seq || S.view !== 'production') return;
+
+  const since = periodStart(PROD.period).toISOString();
+  const live = all.filter((o) => o.status !== 'cancelled');
+  const inPeriod = live.filter((o) => o.created_at >= since);
+  const lines = inPeriod.reduce((n, o) => n + (o.items || []).reduce((a, i) => a + (i.qty || 1), 0), 0);
+  const toPick = inPeriod.filter((o) => o.picked_at).map((o) => minsBetween(o.created_at, o.picked_at));
+  const toIssue = inPeriod.filter((o) => o.issued_at).map((o) => minsBetween(o.created_at, o.issued_at));
+  const urgent = inPeriod.filter((o) => o.urgent);
+  const urgentPick = urgent.filter((o) => o.picked_at).map((o) => minsBetween(o.created_at, o.picked_at));
+  const tripHours = inPeriod.length * PROD.tripMins / 60;
+  const periodLabel = { today: 'today', week: 'this week', month: 'in the last 30 days' }[PROD.period];
+
+  // trucks due this week / next that still need something
+  const cw = isoWeekOf(new Date()), nw = isoWeekOf(new Date(Date.now() + 7 * 86400000));
+  const due = new Set([cw, nw]); if (cw === 53 || nw === 53) due.add(1);
+  const orderedBySerial = new Map();
+  live.forEach((o) => { if (!orderedBySerial.has(o.serial)) orderedBySerial.set(o.serial, []); orderedBySerial.get(o.serial).push(o); });
+  const dueTrucks = S.trucks.filter((t) => /^\d+$/.test(String(t.delivery_week || '').trim()) && due.has(+t.delivery_week)).map((t) => {
+    const os = orderedBySerial.get(String(t.serial)) || [];
+    const codes = new Set(); os.forEach((o) => (o.items || []).forEach((i) => { if (i.part_no) codes.add(String(i.part_no).toUpperCase()); }));
+    const open = os.filter((o) => o.status === 'ordered' || o.status === 'picked');
+    const kitsLeft = t.kitList.filter((k) => k.state === 'needed' && !codes.has(k.code));
+    let rank = 3, label = 'Parts OK', cls = 'ok';
+    if (open.some((o) => o.urgent && o.status === 'ordered')) { rank = 0; label = 'Line stopped'; cls = 'red'; }
+    else if (open.length) { rank = 1; label = open.length + (open.length === 1 ? ' order' : ' orders') + ' with Stores'; cls = 'wip'; }
+    else if (kitsLeft.length) { rank = 2; label = kitsLeft.length + (kitsLeft.length === 1 ? ' kit' : ' kits') + ' marked, not ordered'; cls = 'grey'; }
+    return { t: t, rank: rank, label: label, cls: cls, kitsLeft: kitsLeft };
+  }).sort((a, b) => a.rank - b.rank || (+a.t.delivery_week - +b.t.delivery_week) || (a.t.source_row - b.t.source_row));
+  const atRisk = dueTrucks.filter((x) => x.rank < 3).length;
+
+  // most-ordered parts
+  const agg = new Map();
+  inPeriod.forEach((o) => (o.items || []).forEach((i) => {
+    const key = (i.part_no || i.description || '').toUpperCase();
+    const a = agg.get(key) || { code: i.part_no || '', desc: i.description || '', qty: 0, orders: 0 };
+    a.qty += i.qty || 1; a.orders += 1; agg.set(key, a);
+  }));
+  const top = Array.from(agg.values()).sort((a, b) => b.qty - a.qty).slice(0, 8);
+
+  const chip = (k, l) => `<button type="button" class="chip" data-period="${k}" aria-pressed="${PROD.period === k}">${l}</button>`;
+  $('#prodRoot').innerHTML = `
+    <div class="stack" style="gap:18px">
+      <div class="spread">
+        <div><h1>Production</h1><p class="lede">What the floor ordered, how fast Stores turned it round, and which trucks due soon to check.</p></div>
+        <div class="chips" role="group" aria-label="Period">${chip('today', 'Today')}${chip('week', 'This week')}${chip('month', 'Last 30 days')}</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="small">Orders sent ${periodLabel}</div><div class="v">${inPeriod.length}</div><div class="small">${lines} ${lines === 1 ? 'item' : 'items'}</div></div>
+        <div class="stat"><div class="small">Trips to Stores saved (estimate)</div><div class="v">${tripHours >= 1 ? tripHours.toFixed(1) + ' h' : Math.round(tripHours * 60) + ' min'}</div>
+          <label class="small" style="display:flex;align-items:center;gap:6px;margin-top:2px">${inPeriod.length} orders ×
+            <input id="tripMins" type="number" min="1" max="60" value="${PROD.tripMins}" style="width:52px;height:28px;border:1.5px solid #d9dadd;border-radius:6px;padding:0 6px;font-size:13px" aria-label="Minutes per trip to Stores"> min a trip</label></div>
+        <div class="stat"><div class="small">Typical wait, order to issued</div><div class="v">${fmtMins(median(toIssue))}</div><div class="small">to picked: ${fmtMins(median(toPick))}</div></div>
+        <div class="stat${urgent.length ? ' hot' : ''}"><div class="small"${urgent.length ? ' style="color:var(--red-d);font-weight:700"' : ''}>Line-stopped orders</div><div class="v">${urgent.length}</div><div class="small">typical pick: ${fmtMins(median(urgentPick))}</div></div>
+      </div>
+
+      <section class="panel stack" aria-label="Trucks due soon" style="gap:12px">
+        <div class="spread"><h2>Due week ${cw}${nw !== cw ? '–' + (due.has(1) && nw === 53 ? 1 : nw) : ''}: ${dueTrucks.length} trucks${atRisk ? ', ' + atRisk + ' to check' : ''}</h2>
+          <span class="small">Delivery weeks and kits marked 1 on the schedule, against orders placed here</span></div>
+        ${dueTrucks.length ? `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:640px">
+          <thead><tr style="text-align:left;color:var(--muted);font-size:12px">
+            <th style="padding:6px 8px">Serial</th><th style="padding:6px 8px">Customer</th><th style="padding:6px 8px">Wk</th><th style="padding:6px 8px">Parts</th><th style="padding:6px 8px">Kits marked 1, not ordered</th></tr></thead>
+          <tbody>${dueTrucks.map((x) => `<tr style="border-top:1px solid var(--line2)">
+            <td style="padding:8px"><a class="mono" href="#order/${encodeURIComponent(x.t.serial)}" style="font-weight:500;text-decoration:underline">${esc(x.t.serial)}</a></td>
+            <td style="padding:8px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.t.customer || '')}</td>
+            <td style="padding:8px">${esc(x.t.delivery_week)}</td>
+            <td style="padding:8px"><span class="pill ${x.cls === 'red' ? 'grey" style="background:var(--red);color:#fff' : x.cls}">${esc(x.label)}</span></td>
+            <td style="padding:8px;color:var(--ink2)">${x.kitsLeft.map((k) => esc(k.code)).join(', ') || '—'}</td></tr>`).join('')}</tbody></table></div>`
+          : '<div class="empty">No trucks on the schedule due this week or next.</div>'}
+      </section>
+
+      <section class="panel stack" aria-label="Most ordered" style="gap:10px">
+        <div class="spread"><h2>Most ordered ${periodLabel}</h2><span class="small">Worth having on the line, or in a kit</span></div>
+        ${top.length ? `<div class="list">${top.map((a) => `<div class="li"><div class="txt">${a.code && a.code !== a.desc ? `<div class="code">${esc(a.code)}</div>` : ''}<div class="desc">${esc(a.desc)}</div></div>
+          <span class="small" style="white-space:nowrap"><b style="font-size:15px;color:var(--ink)">${a.qty}</b> on ${a.orders} ${a.orders === 1 ? 'order' : 'orders'}</span></div>`).join('')}</div>`
+          : '<div class="empty">Nothing ordered yet in this period.</div>'}
+      </section>
+    </div>`;
+  $('#prodRoot').querySelectorAll('[data-period]').forEach((b) => b.addEventListener('click', () => { PROD.period = b.dataset.period; ls('sfp_prod_period', PROD.period); renderProduction(); }));
+  $('#tripMins').addEventListener('change', (e) => { const v = Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 10)); PROD.tripMins = v; ls('sfp_trip_mins', String(v)); renderProduction(); });
+}
+
 /* -------------------------- update schedule ------------------------ */
 let upload = null;   // { name, rows }
 function renderUpload() {
@@ -999,9 +1119,10 @@ function route() {
   const i = h.indexOf('/');
   const view = i < 0 ? h : h.slice(0, i), arg = i < 0 ? '' : h.slice(i + 1);
   const prev = S.view;
-  S.view = ['trucks', 'order', 'orders', 'stores', 'upload'].includes(view) ? view : 'trucks';
+  S.view = ['trucks', 'order', 'orders', 'stores', 'upload', 'production'].includes(view) ? view : 'trucks';
   updateTabs();
-  if (S.view === 'upload') renderUpload();
+  if (S.view === 'production') renderProduction();
+  else if (S.view === 'upload') renderUpload();
   else if (S.view === 'order') renderOrder(arg);
   else if (S.view === 'orders') renderOrders();
   else if (S.view === 'stores') renderStores();
