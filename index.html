@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>Shop Floor Parts · Narrow Aisle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --red:#df0a1e; --red-d:#b00818; --ink:#101010; --ink2:#3d4046; --muted:#5b5f66;
+  --line:#e3e4e7; --line2:#ececef; --bg:#f5f5f6; --white:#ffffff;
+  --wip-bg:#fde8d7; --wip-fg:#8a3605; --elec-bg:#e3e7f7; --elec-fg:#2c3878;
+  --ok-bg:#def3e5; --ok-fg:#17602f; --grey-bg:#ecebee; --grey-fg:#3d3a44;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --head:'IBM Plex Sans','DM Sans',system-ui,sans-serif;
+  --mono:'DM Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #2c3878;outline-offset:2px}
+[hidden]{display:none !important}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 24px;min-height:64px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.mark{width:28px;height:28px;border-radius:5px;background:var(--red);flex-shrink:0}
+.brand b{font-family:var(--head);font-weight:600;font-size:18px;white-space:nowrap}
+.brand .sub{font-size:13px;color:#b9bcc2;padding-left:12px;border-left:1px solid #3a3a3d;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{height:40px;padding:0 14px;border-radius:8px;border:1px solid #4a4a4e;background:transparent;color:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-current="page"]{background:#fff;color:var(--ink);border-color:#fff}
+.tab .n{background:var(--red);color:#fff;border-radius:10px;font-size:12px;padding:1px 7px;line-height:18px}
+.sync{display:flex;align-items:center;gap:8px;font-size:13px;color:#d6d8dc;padding:6px 0}
+a.sync:hover #syncText{text-decoration:underline}
+.dot{width:8px;height:8px;border-radius:50%;background:#2eaa53;flex-shrink:0}
+.dot.stale{background:#e86210}
+.out{background:none;border:0;color:#b9bcc2;font-size:13px;text-decoration:underline;padding:6px 2px}
+
+main{max-width:1320px;margin:0 auto;padding:24px}
+h1{font-family:var(--head);font-weight:600;font-size:28px;line-height:34px;margin:0}
+h2{font-family:var(--head);font-weight:600;font-size:18px;margin:0}
+.lede{font-size:14px;color:var(--muted);margin:6px 0 0}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.label{font-size:13px;font-weight:700;color:var(--ink2)}
+.small{font-size:12px;color:var(--muted)}
+.mono{font-family:var(--mono)}
+
+/* search + chips */
+.search{display:flex;align-items:center;gap:12px;height:56px;background:#fff;border:1.5px solid #d9dadd;border-radius:10px;padding:0 16px}
+.search:focus-within{border-color:var(--ink)}
+.search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:17px}
+.search input::placeholder,textarea::placeholder{color:#6b6f76}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 15px;border-radius:20px;border:1.5px solid #d9dadd;background:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.chip .c{font-size:13px;font-weight:500;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed="true"] .c{color:#c7c9ce}
+
+/* truck cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px;min-height:144px}
+.card:hover{border-color:var(--red)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.serial{font-family:var(--mono);font-weight:500;font-size:22px;letter-spacing:.5px}
+.cust{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.card-foot .when{color:var(--ink2);white-space:nowrap}
+.issue{color:var(--red-d);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.openb{align-self:flex-start;font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;background:var(--grey-bg);color:var(--grey-fg)}
+.openb.picked{background:var(--ok-bg);color:var(--ok-fg)}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;white-space:nowrap}
+.pill.wip{background:var(--wip-bg);color:var(--wip-fg)}
+.pill.elec{background:var(--elec-bg);color:var(--elec-fg)}
+.pill.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.pill.grey{background:var(--grey-bg);color:var(--grey-fg)}
+.empty{border:1.5px dashed #d9dadd;border-radius:12px;padding:22px;text-align:center;color:var(--muted);font-size:14px;background:transparent}
+
+/* order screen */
+.order{display:grid;grid-template-columns:320px minmax(0,1fr) 360px;gap:20px;align-items:start}
+.panel{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:20px}
+.back{height:40px;padding:0 14px 0 8px;border-radius:8px;border:1.5px solid #d9dadd;background:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.big{font-family:var(--mono);font-weight:500;font-size:34px;letter-spacing:.5px}
+.truck-cust{font-family:var(--head);font-size:18px;font-weight:600;line-height:24px}
+dl.facts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+dl.facts dt{font-size:12px;color:var(--muted)}
+dl.facts dd{margin:2px 0 0;font-size:16px;font-weight:500;overflow-wrap:anywhere}
+.callout{background:#fff3f3;border:1px solid #f3c5c9;border-radius:10px;padding:12px 14px;display:flex;gap:10px}
+.callout .t{font-size:12px;font-weight:700;color:var(--red-d)}
+.note-box{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;line-height:20px}
+.list{background:#fff;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:54px;border-top:1px solid var(--line2)}
+.li:first-child{border-top:0}
+.li .txt{flex:1;min-width:0}
+.li .code{font-family:var(--mono);font-size:13px;color:var(--ink2)}
+.li .desc{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{height:40px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;font-size:14px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.added{background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok-fg)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{border-color:#d9dadd}
+.issued{font-size:12px;font-weight:700;color:var(--ok-fg);white-space:nowrap}
+.markraw{font-size:12px;font-weight:700;color:var(--grey-fg);background:var(--grey-bg);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.basket-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.step{display:flex;align-items:center;gap:6px}
+.sq{width:40px;height:40px;border-radius:8px;border:1.5px solid #d9dadd;background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.qty{width:28px;text-align:center;font-family:var(--mono);font-size:16px;font-weight:500}
+.seg{display:flex;background:#f0f0f2;border-radius:10px;padding:4px;gap:4px}
+.seg button{flex:1;height:44px;border:0;border-radius:7px;background:transparent;font-size:14px;font-weight:700}
+.seg button[aria-pressed="true"]{background:#fff}
+.seg button.urg[aria-pressed="true"]{background:var(--red);color:#fff}
+textarea{width:100%;height:68px;resize:vertical;border:1.5px solid #d9dadd;border-radius:10px;padding:10px 12px;font-size:14px}
+.send{width:100%;height:58px;border-radius:10px;border:0;background:var(--red);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.send:disabled{background:#e7a7ad}
+
+/* orders + stores */
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.col{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.colhead{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+.count{font-size:13px;font-weight:700;background:#e7e8eb;border-radius:12px;padding:2px 10px}
+.ocard{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.ocard.urgent{border-color:var(--red)}
+.ocard .when{font-size:13px;color:var(--muted);white-space:nowrap}
+.ocard ul{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
+.ocard li{font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
+.ocard li b{font-family:var(--mono);font-weight:500}
+.tag-urgent{font-size:12px;font-weight:700;background:var(--red);color:#fff;border-radius:10px;padding:3px 9px;white-space:nowrap}
+.fit{font-size:12px;font-weight:700;letter-spacing:.5px;background:#f0f0f2;border-radius:6px;padding:4px 8px}
+.ostatus{font-size:13px;font-weight:700;border-radius:8px;padding:6px 10px;align-self:flex-start}
+.st-ordered .ostatus{background:var(--grey-bg);color:var(--grey-fg)}
+.st-picked .ostatus{background:var(--ok-bg);color:var(--ok-fg)}
+.st-issued .ostatus{background:#e7e8eb;color:var(--ink2)}
+.st-cancelled{opacity:.65}
+.st-cancelled .ostatus{background:#f3f3f4;color:var(--muted);text-decoration:line-through}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 170px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .v{font-family:var(--head);font-size:28px;font-weight:600;line-height:36px}
+.stat.hot{background:#fff3f3;border-color:#f3c5c9;color:var(--red-d)}
+
+/* sign in */
+.signin{max-width:460px;margin:6vh auto 0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input{height:50px;border:1.5px solid #d9dadd;border-radius:10px;padding:0 14px;font-size:16px;background:#fff}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#d9dadd}
+.warn{background:#fff6ec;border:1px solid #f5d2ad;color:#7a3c06;border-radius:10px;padding:10px 12px;font-size:13px;line-height:19px}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
+#toast.bad{background:var(--red-d)}
+
+@media (max-width:1120px){ .order{grid-template-columns:300px minmax(0,1fr)} .order .basket{grid-column:1 / -1} }
+@media (max-width:760px){ main{padding:16px} .top{padding:10px 16px} .order{grid-template-columns:minmax(0,1fr)} .brand .sub{display:none} h1{font-size:24px} }
+@media (prefers-reduced-motion: no-preference){ .card,.chip,.btn{transition:border-color .12s,background-color .12s} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><b>Shop Floor Parts</b><span class="sub">New UK builds</span></div>
+  <nav class="tabs" id="tabs" aria-label="Views" hidden>
+    <a class="tab" href="#trucks" data-tab="trucks">Trucks</a>
+    <a class="tab" href="#orders" data-tab="orders">Orders <span class="n" id="openN" hidden></span></a>
+    <a class="tab" href="#stores" data-tab="stores">Stores board</a>
+  </nav>
+  <a class="sync" id="sync" href="#upload" title="Update the schedule" hidden><span class="dot" id="syncDot"></span><span id="syncText"></span></a>
+  <button class="out" id="outBtn" type="button" hidden>Sign out</button>
+</header>
+<main id="app"><p class="lede">Loading…</p></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   SETTINGS — the only part you should need to change
+   ===================================================================== */
+const CONFIG = {
+  SUPABASE_URL: 'https://fibpswmcsbodwdqesrwq.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_3t7C_BTIlFv3FcRP11nV-g_PJUYncVg',   // Shop Floor project: Settings > API Keys
+  SHEET: 'New UK',                                     // only this schedule tab is shown
+  FITTERS: ['ADE', 'HARRY', 'KIERON', 'KEV D', 'RYAN'],
+  TRUCK_REFRESH_MS: 5 * 60 * 1000,                     // re-read the schedule every 5 min
+  ORDER_POLL_MS: 30 * 1000,                            // backup poll if live updates drop
+  STALE_AFTER_HOURS: 20,                               // schedule older than this shows orange
+  JSZIP_URL: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+};
+
+/* ----------------------------- helpers ----------------------------- */
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app');
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function ls(k, v) {
+  try {
+    if (v === undefined) return localStorage.getItem(k);
+    if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+  } catch (e) { /* private mode etc. */ }
+  return null;
+}
+const icon = {
+  search: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b5f66" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  minus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
+  plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  warn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b00818" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>'
+};
+function whenLabel(iso) {
+  const d = new Date(iso);
+  if (d >= startOfDay()) return hhmm(iso);
+  return d.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + hhmm(iso);
+}
+function weekKey(name) { const m = String(name || '').match(/Week\s*(\d{1,2})\D+(\d{4})/i); return m ? (+m[2]) * 100 + (+m[1]) : 0; }
+function startOfDay() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+function hhmm(iso) { if (!iso) return ''; const d = new Date(iso); return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+function ago(iso) {
+  if (!iso) return '';
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60);
+  return h + ' h ' + (m % 60) + ' min';
+}
+let toastTimer = null;
+function toast(msg, bad) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = bad ? 'bad' : ''; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, bad ? 5000 : 2600);
+}
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res;
+    s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s);
+  });
+}
+
+/* ------------------------------ state ------------------------------ */
+const S = {
+  mode: null, sb: null, channel: null,
+  trucks: [], bySerial: new Map(), kitCatalog: [],
+  orders: [], knownIds: null,
+  filter: 'build', q: '',
+  basketFor: null, basket: [], urgent: false, note: '', kitQ: '',
+  fitter: ls('sfp_fitter') || '', ordersFilter: 'mine',
+  sound: ls('sfp_sound') === '1', view: null, timers: []
+};
+
+/* ----------------------- reading the schedule ---------------------- */
+function parseKit(header) {
+  const t = String(header || '').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^([A-Za-z]*\d[\w.]*(?:-[\w.]+)*)\s*-?\s*(?:\/\s*([\d.]+)\s*)?-?\s*(.*)$/);
+  if (!m) return { code: '', name: t };
+  return { code: m[1].toUpperCase(), name: (m[3] || '').trim() || t };
+}
+function kitState(mark) {
+  const m = String(mark == null ? '' : mark).trim();
+  if (/^1(\.0+)?$/.test(m)) return { state: 'needed', label: 'Needed' };
+  if (/^[A-Za-z]{1,5}$/.test(m)) return { state: 'issued', label: 'Issued · ' + m.toUpperCase() };
+  return { state: 'other', label: m };
+}
+function truckStatus(comments) {
+  const c = String(comments || '').trim();
+  const wip = /w\.?\s?i\.?\s?p/i;
+  if (!c) return null;
+  if (/elec/i.test(c) && wip.test(c)) return { cls: 'elec', text: 'Elec WIP', wip: true };
+  if (wip.test(c)) return { cls: 'wip', text: /fitter/i.test(c) ? 'Fitter WIP' : 'In build', wip: true };
+  if (/^ready/i.test(c)) return { cls: 'ok', text: 'Ready' };
+  if (c.length <= 16) return { cls: 'grey', text: c };
+  return null;
+}
+function weekLabel(w) { const s = String(w || '').trim(); if (!s) return ''; return /^\d+$/.test(s) ? 'Delivery wk ' + s : 'Delivery ' + s; }
+function setTrucks(rows) {
+  S.trucks = rows.slice().sort((a, b) => (a.source_row || 0) - (b.source_row || 0)).map((t) => {
+    const kits = (Array.isArray(t.kits) ? t.kits : []).map((k) => Object.assign(parseKit(k.kit), kitState(k.mark)));
+    return Object.assign({}, t, { kitList: kits, status: truckStatus(t.comments) });
+  });
+  S.bySerial = new Map(S.trucks.map((t) => [String(t.serial), t]));
+  const cat = new Map();
+  S.trucks.forEach((t) => t.kitList.forEach((k) => { if (k.code && !cat.has(k.code)) cat.set(k.code, { code: k.code, name: k.name }); }));
+  S.kitCatalog = Array.from(cat.values()).sort((a, b) => a.code.localeCompare(b.code));
+}
+
+/* ---- PARSER START (demo mode: reads the .xlsm on this device, same rules as the PowerShell sync) ---- */
+const NS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const NS_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const NS_PKG = 'http://schemas.openxmlformats.org/package/2006/relationships';
+function normHeader(s) { return String(s == null ? '' : s).replace(/[\s\u00a0]+/g, ' ').trim().toLowerCase().replace(/[:. ]+$/, ''); }
+function cleanText(s) { if (s == null) return null; const x = String(s).replace(/[\s\u00a0]+/g, ' ').trim(); return x || null; }
+function colIndex(ref) { let n = 0; for (const ch of ref) { const c = ch.charCodeAt(0); if (c >= 65 && c <= 90) n = n * 26 + (c - 64); else break; } return n; }
+function isSerial(s) { return !!s && s.length <= 20 && /\d/.test(s) && normHeader(s) !== 'wo/serial no' && normHeader(s) !== 'truck no'; }
+async function parseScheduleFile(buffer, sheetName, JSZipLib, DOMParserCls) {
+  const zip = await JSZipLib.loadAsync(buffer);
+  const xml = async (name) => { const f = zip.file(name); if (!f) return null; return new DOMParserCls().parseFromString(await f.async('string'), 'application/xml'); };
+  const all = (node, ns, tag) => Array.from(node.getElementsByTagNameNS(ns, tag));
+  const kids = (node, ns, tag) => Array.from(node.childNodes).filter((n) => n.nodeType === 1 && n.localName === tag && n.namespaceURI === ns);
+
+  const shared = [];
+  const sst = await xml('xl/sharedStrings.xml');
+  if (sst) {
+    for (const si of all(sst, NS_MAIN, 'si')) {
+      let t = '';
+      for (const n of kids(si, NS_MAIN, 't')) t += n.textContent;
+      for (const r of kids(si, NS_MAIN, 'r')) for (const n of kids(r, NS_MAIN, 't')) t += n.textContent;
+      shared.push(t);
+    }
+  }
+  const wb = await xml('xl/workbook.xml');
+  const rels = await xml('xl/_rels/workbook.xml.rels');
+  if (!wb || !rels) throw new Error('This does not look like an Excel workbook');
+  const relMap = {};
+  for (const r of all(rels, NS_PKG, 'Relationship')) relMap[r.getAttribute('Id')] = r.getAttribute('Target');
+  let part = null;
+  for (const s of all(wb, NS_MAIN, 'sheet')) {
+    if ((s.getAttribute('name') || '').toLowerCase() === sheetName.toLowerCase()) {
+      const tgt = relMap[s.getAttributeNS(NS_REL, 'id')];
+      if (tgt) part = tgt.charAt(0) === '/' ? tgt.slice(1) : 'xl/' + tgt;
+    }
+  }
+  if (!part) throw new Error('No "' + sheetName + '" tab in this file');
+  const doc = await xml(part);
+  const rows = [];
+  for (const rowEl of all(doc, NS_MAIN, 'row')) {
+    const cells = new Map();
+    for (const c of kids(rowEl, NS_MAIN, 'c')) {
+      const ref = c.getAttribute('r'); if (!ref) continue;
+      const t = c.getAttribute('t'); let val = null;
+      if (t === 'inlineStr') { const is = kids(c, NS_MAIN, 'is')[0]; if (is) val = is.textContent; }
+      else {
+        const v = kids(c, NS_MAIN, 'v')[0];
+        if (v) {
+          const raw = v.textContent;
+          if (t === 's') val = shared[parseInt(raw, 10)];
+          else if (t === 'b') val = raw === '1' ? 'TRUE' : 'FALSE';
+          else if (t === 'e') val = null;
+          else val = raw;
+        }
+      }
+      if (val != null && String(val).trim() !== '') cells.set(colIndex(ref), String(val));
+    }
+    if (cells.size) rows.push({ row: parseInt(rowEl.getAttribute('r'), 10), cells: cells });
+  }
+
+  const hdr = rows.find((r) => r.row <= 15 && Array.from(r.cells.values()).some((v) => normHeader(v) === 'issues'));
+  if (!hdr) throw new Error('Could not find the header row (no "Issues" column) on the ' + sheetName + ' tab');
+  const h = hdr.cells;
+  const keys = Array.from(h.keys()).sort((a, b) => a - b);
+  const find = (name) => { const w = normHeader(name); for (const k of keys) if (normHeader(h.get(k)) === w) return k; return null; };
+  const cIssues = find('Issues');
+  let cCust = find('Customer'); if (cCust == null) cCust = cIssues - 1;
+  const cSerial = cCust - 1;
+  const sh = normHeader(h.get(cSerial));
+  if (sh !== '' && sh !== 'wo/serial no') throw new Error('The ' + sheetName + ' layout has changed (serial column not where expected)');
+  const map = { model: find('Model'), delivery_week: find('Delivery'), comments: find('Comments'), issues: cIssues,
+    mast: find('Mast'), ma_no: find('MA No'), ha_no: find('HA No'), destination: find('Destination') };
+  const ks = find('Kit Date'), ke = find('Sales Value');
+  const kitCols = (ks != null && ke != null && ke > ks) ? keys.filter((k) => k > ks && k < ke) : [];
+
+  const out = []; const seen = new Set(); let section = null;
+  for (const r of rows) {
+    if (r.row <= hdr.row) continue;
+    const get = (ix) => (ix == null ? null : cleanText(r.cells.get(ix)));
+    const serial = get(cSerial), cust = get(cCust);
+    if (!isSerial(serial)) {
+      const truckLike = ['model', 'delivery_week', 'ma_no', 'ha_no'].some((k) => get(map[k]));
+      const lab = cust || serial;
+      if (lab && !truckLike) section = lab;
+      continue;
+    }
+    if (seen.has(serial)) continue;
+    seen.add(serial);
+    const o = { serial: serial, customer: cust, schedule_sheet: sheetName, section: section, source_row: r.row };
+    for (const k in map) o[k] = get(map[k]);
+    o.kits = kitCols.map((k) => ({ kit: cleanText(h.get(k)), mark: get(k) })).filter((x) => x.mark);
+    out.push(o);
+  }
+  return out;
+}
+/* ---- PARSER END ---- */
+
+/* --------------------------- data sources -------------------------- */
+const live = {
+  async loadTrucks() {
+    const { data, error } = await S.sb.from('production_schedule')
+      .select('serial,customer,model,section,delivery_week,comments,issues,mast,ma_no,ha_no,destination,kits,source_row,source_file,synced_at')
+      .eq('schedule_sheet', CONFIG.SHEET).order('source_row', { ascending: true });
+    if (error) throw error;
+    return data || [];
+  },
+  async loadOrders() {
+    const since = startOfDay().toISOString();
+    const { data, error } = await S.sb.from('shop_floor_orders')
+      .select('*, shop_floor_order_items(*)')
+      .or('status.in.(ordered,picked),created_at.gte."' + since + '"')
+      .order('created_at', { ascending: true }).limit(500);
+    if (error) throw error;
+    return (data || []).map((o) => Object.assign({}, o, { items: o.shop_floor_order_items || [] }));
+  },
+  async placeOrder(order, items) {
+    const { data, error } = await S.sb.rpc('place_shop_floor_order', { p_order: order, p_items: items });
+    if (error) throw error;
+    return data;
+  },
+  async setStatus(id, status) {
+    const { error } = await S.sb.from('shop_floor_orders').update({ status: status }).eq('id', id);
+    if (error) throw error;
+  },
+  async uploadSchedule(secret, fileName, rows) {
+    const { data, error } = await S.sb.rpc('sync_production_schedule', { p_secret: secret, p_source: fileName, p_rows: rows, p_force: true });
+    if (error) throw error;
+    return data;
+  }
+};
+const demo = {
+  key: 'sfp_demo_orders',
+  all() { try { return JSON.parse(ls(this.key) || '[]'); } catch (e) { return []; } },
+  save(list) { ls(this.key, JSON.stringify(list)); },
+  async loadTrucks() { try { return JSON.parse(ls('sfp_demo_trucks') || '[]'); } catch (e) { return []; } },
+  async loadOrders() {
+    const since = startOfDay();
+    return this.all().filter((o) => o.status === 'ordered' || o.status === 'picked' || new Date(o.created_at) >= since);
+  },
+  async placeOrder(order, items) {
+    const list = this.all(); const id = Date.now();
+    list.push(Object.assign({}, order, { id: id, status: 'ordered', created_at: new Date().toISOString(), picked_at: null, issued_at: null, cancelled_at: null,
+      items: items.map((it, n) => Object.assign({ id: n + 1 }, it)) }));
+    this.save(list); return id;
+  },
+  async setStatus(id, status) {
+    const list = this.all(); const o = list.find((x) => x.id === id);
+    if (o) {
+      const now = new Date().toISOString(); o.status = status;
+      if (status === 'picked') o.picked_at = now;
+      if (status === 'issued') o.issued_at = now;
+      if (status === 'cancelled') o.cancelled_at = now;
+    }
+    this.save(list);
+  }
+};
+const api = () => (S.mode === 'live' ? live : demo);
+
+async function refreshTrucks() {
+  try {
+    setTrucks(await api().loadTrucks());
+    updateSync();
+    if (S.view === 'trucks') renderTruckGrid();
+  } catch (e) { console.error(e); setSync('Could not read the schedule', true); }
+}
+async function refreshOrders() {
+  try {
+    const list = await api().loadOrders();
+    const fresh = list.filter((o) => o.status === 'ordered' && S.knownIds && !S.knownIds.has(o.id));
+    S.knownIds = new Set(list.map((o) => o.id));
+    S.orders = list;
+    if (fresh.length && S.view === 'stores') { chime(); toast(fresh.length === 1 ? 'New order for ' + fresh[0].serial : fresh.length + ' new orders'); }
+    updateOpenCount();
+    if (S.view === 'orders') renderOrders();
+    else if (S.view === 'stores') renderStores();
+    else if (S.view === 'trucks') renderTruckGrid();
+  } catch (e) { console.error(e); toast('Could not load orders: ' + (e.message || e), true); }
+}
+
+/* ------------------------------ header ----------------------------- */
+function setSync(text, stale) { $('#sync').hidden = false; $('#syncText').textContent = text; $('#syncDot').className = 'dot' + (stale ? ' stale' : ''); }
+function updateSync() {
+  if (S.mode === 'demo') {
+    const f = (S.trucks[0] && S.trucks[0].source_file) || 'schedule file';
+    const wk = (f.match(/Week\s*(\d{1,2})/i) || [])[1];
+    setSync('Demo · ' + (wk ? 'Week ' + wk + ' file' : f) + ' · this device only', true);
+    return;
+  }
+  let max = null, file = '';
+  S.trucks.forEach((t) => { if (t.synced_at && (!max || t.synced_at > max)) { max = t.synced_at; file = t.source_file || ''; } });
+  if (!max) { setSync('No schedule yet · update it', true); return; }
+  const wk = (file.match(/Week\s*(\d{1,2})/i) || [])[1];
+  const hours = (Date.now() - new Date(max).getTime()) / 3600000;
+  const stale = hours > CONFIG.STALE_AFTER_HOURS;
+  setSync('Schedule updated ' + whenLabel(max) + (wk ? ' · Week ' + wk : '') + (stale ? ' · update it' : ''), stale);
+}
+function updateOpenCount() {
+  const mine = S.orders.filter((o) => (o.status === 'ordered' || o.status === 'picked') && (!S.fitter || o.fitter === S.fitter)).length;
+  const n = $('#openN'); n.hidden = !mine; n.textContent = mine;
+}
+function updateTabs() {
+  document.querySelectorAll('[data-tab]').forEach((a) => {
+    const on = a.dataset.tab === S.view || (S.view === 'order' && a.dataset.tab === 'trucks');
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+}
+
+/* ---------------------------- trucks view -------------------------- */
+const FILTERS = [
+  { key: 'build', label: 'In build', test: (t) => !!(t.status && t.status.wip) },
+  { key: 'ready', label: 'Ready', test: (t) => !!(t.status && t.status.cls === 'ok') },
+  { key: 'hold', label: 'On hold', test: (t) => /hold/i.test(t.section || '') },
+  { key: 'all', label: 'All ' + CONFIG.SHEET, test: () => true }
+];
+function renderTrucks() {
+  app.innerHTML = `
+    <div class="stack">
+      <div class="spread">
+        <h1>Which truck are you working on?</h1>
+        <span class="small">${esc(CONFIG.SHEET)} trucks from the Production Schedule</span>
+      </div>
+      <label class="search">${icon.search}
+        <input id="q" type="search" autocomplete="off" aria-label="Search trucks" placeholder="Search serial, customer, chassis (HA) or MA number" value="${esc(S.q)}">
+      </label>
+      <div class="chips" role="group" aria-label="Filter trucks" id="chips"></div>
+      <div class="grid" id="grid"></div>
+      <div class="small" id="shown"></div>
+    </div>`;
+  $('#q').addEventListener('input', (e) => { S.q = e.target.value; renderTruckGrid(); });
+  $('#chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-filter]'); if (!b) return;
+    S.filter = b.dataset.filter; renderTruckGrid();
+  });
+  renderTruckGrid();
+}
+function openOrdersFor(serial) { return S.orders.filter((o) => o.serial === serial && (o.status === 'ordered' || o.status === 'picked')); }
+function renderTruckGrid() {
+  const grid = $('#grid'); if (!grid) return;
+  $('#chips').innerHTML = FILTERS.map((f) => {
+    const n = S.trucks.filter(f.test).length;
+    return `<button type="button" class="chip" data-filter="${f.key}" aria-pressed="${S.filter === f.key && !S.q ? 'true' : 'false'}">${esc(f.label)}<span class="c">${n}</span></button>`;
+  }).join('');
+  const q = S.q.trim().toLowerCase();
+  let list;
+  if (q) {
+    const words = q.split(/\s+/);
+    list = S.trucks.filter((t) => {
+      const hay = [t.serial, t.customer, t.ha_no, t.ma_no, t.model].join(' ').toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+  } else {
+    const f = FILTERS.find((x) => x.key === S.filter) || FILTERS[0];
+    list = S.trucks.filter(f.test);
+  }
+  if (!S.trucks.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No ${esc(CONFIG.SHEET)} trucks yet. <a href="#upload" style="text-decoration:underline;font-weight:700">Update the schedule</a> and they appear here.</div>`;
+    $('#shown').textContent = '';
+    return;
+  }
+  grid.innerHTML = list.length ? list.map(truckCard).join('') :
+    `<div class="empty" style="grid-column:1/-1">${q ? 'No trucks match “' + esc(S.q) + '”' : 'No trucks in this list right now'}</div>`;
+  $('#shown').textContent = list.length ? list.length + (list.length === 1 ? ' truck' : ' trucks') + ' · tap one to order parts for it' : '';
+}
+function truckCard(t) {
+  const meta = [t.model, t.mast ? 'Mast ' + t.mast : '', t.ha_no ? 'HA ' + t.ha_no : ''].filter(Boolean).join(' · ');
+  const open = openOrdersFor(String(t.serial));
+  const picked = open.some((o) => o.status === 'picked');
+  const badge = open.length ? `<span class="openb${picked ? ' picked' : ''}">${picked ? 'Parts picked' : open.length + (open.length === 1 ? ' order' : ' orders') + ' with Stores'}</span>` : '';
+  return `<a class="card" href="#order/${encodeURIComponent(t.serial)}">
+    <div class="card-top"><span class="serial">${esc(t.serial)}</span>${t.status ? `<span class="pill ${t.status.cls}">${esc(t.status.text)}</span>` : ''}</div>
+    <div class="cust">${esc(t.customer || '—')}</div>
+    <div class="meta">${esc(meta)}</div>
+    ${badge}
+    <div class="card-foot"><span class="when">${esc(weekLabel(t.delivery_week))}</span>${t.issues ? `<span class="issue">${esc(t.issues)}</span>` : ''}</div>
+  </a>`;
+}
+
+/* ---------------------------- order view --------------------------- */
+function renderOrder(serial) {
+  const t = S.bySerial.get(serial);
+  if (!t) {
+    app.innerHTML = `<div class="stack"><a class="back" href="#trucks">${icon.back}Trucks</a><div class="empty">Truck ${esc(serial)} isn't on the ${esc(CONFIG.SHEET)} schedule any more.</div></div>`;
+    return;
+  }
+  if (S.basketFor !== serial) { S.basketFor = serial; S.basket = []; S.urgent = false; S.note = ''; S.kitQ = ''; }
+  const facts = [['Model', t.model], ['Mast', t.mast], ['MA no.', t.ma_no], ['HA no. (chassis)', t.ha_no], ['Delivery', /^\d+$/.test(String(t.delivery_week || '').trim()) ? 'Week ' + String(t.delivery_week).trim() : t.delivery_week], ['Destination', t.destination]]
+    .filter((f) => f[1]).map((f) => `<div><dt>${esc(f[0])}</dt><dd${/no\./.test(f[0]) ? ' class="mono"' : ''}>${esc(f[1])}</dd></div>`).join('');
+  const longComment = t.comments && !t.status ? t.comments : '';
+  app.innerHTML = `
+    <div class="stack">
+      <div class="row"><a class="back" href="#trucks">${icon.back}Trucks</a></div>
+      <div class="order">
+        <section class="panel stack" aria-label="Truck">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="small" style="font-weight:700;letter-spacing:.8px;text-transform:uppercase">Ordering for</div>
+            <div class="spread"><span class="big">${esc(t.serial)}</span>${t.status ? `<span class="pill ${t.status.cls}">${esc(t.status.text)}</span>` : ''}</div>
+            <div class="truck-cust">${esc(t.customer || '—')}</div>
+          </div>
+          <dl class="facts">${facts}</dl>
+          ${t.issues ? `<div class="callout">${icon.warn}<div><div class="t">Issues on the schedule</div><div style="font-size:14px;line-height:20px">${esc(t.issues)}</div></div></div>` : ''}
+          ${longComment ? `<div class="note-box"><div class="small" style="font-weight:700">Comments</div>${esc(longComment)}</div>` : ''}
+          <div class="small" style="line-height:18px">${esc([t.section, CONFIG.SHEET + ' tab'].filter(Boolean).join(' · '))}<br>${esc(t.source_file || '')}</div>
+        </section>
+
+        <section class="stack" aria-label="Add parts" style="gap:18px">
+          <div class="stack" style="gap:8px">
+            <div class="label" id="fitLab">Who's ordering?</div>
+            <div class="chips" role="group" aria-labelledby="fitLab" id="fitters"></div>
+          </div>
+          <div class="stack" style="gap:8px">
+            <div class="spread"><div class="label">Kits on the schedule for this truck</div><span id="addAllWrap"></span></div>
+            <div id="kits"></div>
+            <div class="small">Read from the schedule: 1 = still needed, initials = already issued.</div>
+          </div>
+          <div class="stack" style="gap:8px">
+            <label class="label" for="kq">Other kits or parts</label>
+            <div class="search" style="height:52px">${icon.search}<input id="kq" type="search" autocomplete="off" placeholder="Kit code, name, or type any part" value="${esc(S.kitQ)}"></div>
+            <div id="results"></div>
+          </div>
+        </section>
+
+        <section class="panel stack basket" aria-label="Basket" style="gap:16px">
+          <div class="spread"><h2>Basket</h2><span class="count" id="bCount"></span></div>
+          <div id="basket"></div>
+          <div class="stack" style="gap:8px">
+            <div class="label" id="urgLab">How urgent?</div>
+            <div class="seg" role="group" aria-labelledby="urgLab" id="urg">
+              <button type="button" data-urgent="0">Standard</button>
+              <button type="button" class="urg" data-urgent="1">Line stopped</button>
+            </div>
+          </div>
+          <div class="stack" style="gap:8px">
+            <label class="label" for="note">Note for Stores (optional)</label>
+            <textarea id="note" maxlength="500" placeholder="e.g. bring to bay 3">${esc(S.note)}</textarea>
+          </div>
+          <button type="button" class="send" id="send"></button>
+          <div class="small" id="sendHint" style="text-align:center;margin-top:-6px"></div>
+        </section>
+      </div>
+    </div>`;
+
+  $('#fitters').addEventListener('click', (e) => { const b = e.target.closest('[data-fitter]'); if (!b) return; S.fitter = b.dataset.fitter; ls('sfp_fitter', S.fitter); renderFitters(); renderSend(); updateOpenCount(); });
+  $('#kits').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (!b) return; addKit(b.dataset.add, true); });
+  $('#addAllWrap').addEventListener('click', (e) => { if (!e.target.closest('#addAll')) return; t.kitList.filter((k) => k.state === 'needed').forEach((k) => addToBasket({ part_no: k.code, description: k.name, from_kit: true }, true)); renderOrderParts(); });
+  $('#kq').addEventListener('input', (e) => { S.kitQ = e.target.value; renderResults(); });
+  $('#kq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#results [data-typed]'); if (b) b.click(); } });
+  $('#results').addEventListener('click', (e) => {
+    const k = e.target.closest('[data-add]'); if (k) { addKit(k.dataset.add, false); return; }
+    if (e.target.closest('[data-typed]')) addTyped();
+  });
+  $('#basket').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-step]'); if (!b) return;
+    const i = parseInt(b.dataset.i, 10); const it = S.basket[i]; if (!it) return;
+    it.qty += parseInt(b.dataset.step, 10);
+    if (it.qty <= 0) S.basket.splice(i, 1);
+    renderOrderParts();
+  });
+  $('#urg').addEventListener('click', (e) => { const b = e.target.closest('[data-urgent]'); if (!b) return; S.urgent = b.dataset.urgent === '1'; renderUrgent(); });
+  $('#note').addEventListener('input', (e) => { S.note = e.target.value; });
+  $('#send').addEventListener('click', sendOrder);
+  renderFitters(); renderUrgent(); renderOrderParts();
+}
+function renderFitters() {
+  $('#fitters').innerHTML = CONFIG.FITTERS.map((n) => `<button type="button" class="chip" data-fitter="${esc(n)}" aria-pressed="${n === S.fitter ? 'true' : 'false'}">${esc(n)}</button>`).join('');
+}
+function renderUrgent() { $('#urg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.urgent === '1') === S.urgent))); }
+function inBasket(code) { return S.basket.some((x) => x.part_no && x.part_no === code); }
+function addToBasket(item, quiet) {
+  const hit = S.basket.find((x) => (item.part_no ? x.part_no === item.part_no : !x.part_no && x.description.toLowerCase() === item.description.toLowerCase()));
+  if (hit) { if (!quiet) hit.qty += 1; } else S.basket.push({ part_no: item.part_no || '', description: item.description, qty: 1, from_kit: !!item.from_kit });
+}
+function addKit(code, fromSchedule) {
+  const t = S.bySerial.get(S.basketFor);
+  const k = (t && t.kitList.find((x) => x.code === code)) || S.kitCatalog.find((x) => x.code === code);
+  if (!k) return;
+  addToBasket({ part_no: k.code, description: k.name, from_kit: fromSchedule });
+  renderOrderParts();
+}
+function addTyped() {
+  const v = S.kitQ.trim(); if (!v) return;
+  const looksLikePartNo = /^[A-Za-z]{0,4}\d[\w.\-\/]{2,}$/.test(v);
+  addToBasket(looksLikePartNo ? { part_no: v.toUpperCase(), description: v.toUpperCase() } : { part_no: '', description: v });
+  S.kitQ = ''; $('#kq').value = '';
+  renderOrderParts();
+  $('#kq').focus();
+}
+function renderOrderParts() { renderKits(); renderResults(); renderBasket(); renderSend(); }
+function addBtn(code) { const on = inBasket(code); return `<button type="button" class="btn${on ? ' added' : ''}" data-add="${esc(code)}">${on ? 'Added' : 'Add'}</button>`; }
+function renderKits() {
+  const t = S.bySerial.get(S.basketFor);
+  const order = { needed: 0, other: 1, issued: 2 };
+  const kits = t.kitList.slice().sort((a, b) => order[a.state] - order[b.state]);
+  const needed = kits.filter((k) => k.state === 'needed' && !inBasket(k.code));
+  $('#addAllWrap').innerHTML = needed.length > 1 ? `<button type="button" class="btn ghost" id="addAll" style="height:34px;font-size:13px">Add all needed (${needed.length})</button>` : '';
+  $('#kits').innerHTML = kits.length ? `<div class="list">${kits.map((k) => `
+    <div class="li"><div class="txt"><div class="code">${esc(k.code)}</div><div class="desc">${esc(k.name)}</div></div>
+      ${k.state === 'issued' ? `<span class="issued">${esc(k.label)}</span>` : (k.state === 'other' ? `<span class="markraw" title="Written on the schedule">${esc(k.label)}</span>${addBtn(k.code)}` : addBtn(k.code))}
+    </div>`).join('')}</div>` : `<div class="empty" style="padding:14px">No kits marked for this truck on the schedule.</div>`;
+}
+function renderResults() {
+  const q = S.kitQ.trim().toLowerCase();
+  const box = $('#results');
+  if (!q) { box.innerHTML = ''; return; }
+  const words = q.split(/\s+/);
+  const hits = S.kitCatalog.filter((k) => { const hay = (k.code + ' ' + k.name).toLowerCase(); return words.every((w) => hay.includes(w)); }).slice(0, 8);
+  box.innerHTML = `<div class="list">${hits.map((k) => `
+      <div class="li"><div class="txt"><div class="code">${esc(k.code)}</div><div class="desc">${esc(k.name)}</div></div>${addBtn(k.code)}</div>`).join('')}
+      <div class="li"><div class="txt"><div class="desc">Add “${esc(S.kitQ.trim())}” as typed</div><div class="small">For anything that isn't a kit, e.g. a part number or “M10 nyloc nuts”</div></div>
+        <button type="button" class="btn dark" data-typed="1">Add</button></div>
+    </div>`;
+}
+function renderBasket() {
+  const n = S.basket.reduce((a, x) => a + x.qty, 0);
+  $('#bCount').textContent = n === 1 ? '1 item' : n + ' items';
+  $('#basket').innerHTML = S.basket.length ? S.basket.map((x, i) => `
+    <div class="basket-row">
+      <div class="txt" style="flex:1;min-width:0">${x.part_no && x.part_no !== x.description ? `<div class="code mono" style="font-size:13px;color:var(--ink2)">${esc(x.part_no)}</div>` : ''}<div style="font-size:14px;overflow-wrap:anywhere">${esc(x.description)}</div></div>
+      <div class="step">
+        <button type="button" class="sq" data-step="-1" data-i="${i}" aria-label="One less ${esc(x.description)}">${icon.minus}</button>
+        <span class="qty" aria-live="polite">${x.qty}</span>
+        <button type="button" class="sq" data-step="1" data-i="${i}" aria-label="One more ${esc(x.description)}">${icon.plus}</button>
+      </div>
+    </div>`).join('') : `<div class="small" style="padding:8px 0;font-size:14px">Nothing added yet. Add kits or parts on the left.</div>`;
+}
+function renderSend() {
+  const btn = $('#send'); if (!btn) return;
+  const n = S.basket.reduce((a, x) => a + x.qty, 0);
+  btn.innerHTML = `Send to Stores<span style="font-weight:500;opacity:.9">· ${n === 1 ? '1 item' : n + ' items'}</span>`;
+  btn.disabled = !S.basket.length || !S.fitter;
+  $('#sendHint').textContent = !S.fitter ? 'Pick your name first' : (!S.basket.length ? 'Add at least one kit or part' : '');
+}
+async function sendOrder() {
+  const t = S.bySerial.get(S.basketFor);
+  if (!t || !S.fitter || !S.basket.length) return;
+  const btn = $('#send'); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    await api().placeOrder(
+      { serial: String(t.serial), customer: t.customer || '', model: t.model || '', fitter: S.fitter, urgent: S.urgent, note: S.note.trim() },
+      S.basket.map((x) => ({ part_no: x.part_no, description: x.description, qty: x.qty, from_kit: x.from_kit }))
+    );
+    S.basket = []; S.basketFor = null; S.note = ''; S.urgent = false;
+    toast('Sent to Stores');
+    S.ordersFilter = 'mine';
+    await refreshOrders();
+    location.hash = '#orders';
+  } catch (e) {
+    console.error(e); toast('Could not send: ' + (e.message || e), true); renderSend();
+  }
+}
+
+/* -------------------------- fitter orders view --------------------- */
+function statusText(o) {
+  if (o.status === 'ordered') return 'With Stores · waiting to be picked';
+  if (o.status === 'picked') return 'Picked · Stores have it ready';
+  if (o.status === 'issued') return 'Issued ' + hhmm(o.issued_at);
+  return 'Cancelled';
+}
+function itemsHtml(o) {
+  return `<ul>${(o.items || []).map((i) => `<li><b>${i.qty} ×</b> ${i.part_no && i.part_no !== i.description ? `<span class="mono">${esc(i.part_no)}</span> ` : ''}${esc(i.description)}</li>`).join('')}</ul>`;
+}
+let cancelArm = null;
+function renderOrders() {
+  const mine = S.ordersFilter === 'mine' && S.fitter;
+  const rank = { picked: 0, ordered: 1, issued: 2, cancelled: 3 };
+  const list = S.orders.filter((o) => !mine || o.fitter === S.fitter)
+    .sort((a, b) => (rank[a.status] - rank[b.status]) || (new Date(b.created_at) - new Date(a.created_at)));
+  app.innerHTML = `
+    <div class="stack">
+      <div class="spread">
+        <div><h1>Orders</h1><p class="lede">Check here before walking up: picked orders are ready at Stores.</p></div>
+        <div class="chips" role="group" aria-label="Whose orders" id="of">
+          ${S.fitter ? `<button type="button" class="chip" data-of="mine" aria-pressed="${mine ? 'true' : 'false'}">${esc(S.fitter)}'s orders</button>` : ''}
+          <button type="button" class="chip" data-of="all" aria-pressed="${mine ? 'false' : 'true'}">Everyone</button>
+        </div>
+      </div>
+      ${!S.fitter ? '<div class="warn">Pick your name on an order and this page will show just your orders.</div>' : ''}
+      <div class="grid">${list.length ? list.map((o) => `
+        <article class="ocard st-${o.status}${o.urgent && o.status === 'ordered' ? ' urgent' : ''}">
+          <span class="ostatus">${esc(statusText(o))}</span>
+          <div class="spread"><span class="serial" style="font-size:19px">${esc(o.serial)}</span>
+            <span class="row" style="gap:8px">${o.urgent && o.status === 'ordered' ? '<span class="tag-urgent">Line stopped</span>' : ''}<span class="when">${hhmm(o.created_at)} · ${ago(o.created_at)}</span></span></div>
+          <div class="cust" style="font-size:14px">${esc(o.customer || '')}</div>
+          ${itemsHtml(o)}
+          ${o.note ? `<div class="small">Note: ${esc(o.note)}</div>` : ''}
+          <div class="spread" style="margin-top:4px"><span class="fit">${esc(o.fitter)}</span>
+            ${o.status === 'ordered' ? `<button type="button" class="btn ghost" data-cancel="${o.id}" style="height:36px;font-size:13px">${cancelArm === o.id ? 'Tap again to cancel' : 'Cancel'}</button>` : ''}</div>
+        </article>`).join('') : `<div class="empty" style="grid-column:1/-1">No orders today${mine ? ' for ' + esc(S.fitter) : ''}.</div>`}
+      </div>
+    </div>`;
+  $('#of').addEventListener('click', (e) => { const b = e.target.closest('[data-of]'); if (!b) return; S.ordersFilter = b.dataset.of; renderOrders(); });
+  app.querySelectorAll('[data-cancel]').forEach((b) => b.addEventListener('click', async () => {
+    const id = Number(b.dataset.cancel);
+    if (cancelArm !== id) { cancelArm = id; renderOrders(); setTimeout(() => { if (cancelArm === id) { cancelArm = null; if (S.view === 'orders') renderOrders(); } }, 3500); return; }
+    cancelArm = null;
+    try { await api().setStatus(id, 'cancelled'); toast('Order cancelled'); await refreshOrders(); } catch (e) { toast('Could not cancel: ' + (e.message || e), true); }
+  }));
+}
+
+/* ---------------------------- stores board ------------------------- */
+function renderStores() {
+  const ordered = S.orders.filter((o) => o.status === 'ordered').sort((a, b) => ((b.urgent ? 1 : 0) - (a.urgent ? 1 : 0)) || (new Date(a.created_at) - new Date(b.created_at)));
+  const picked = S.orders.filter((o) => o.status === 'picked').sort((a, b) => new Date(a.picked_at || a.created_at) - new Date(b.picked_at || b.created_at));
+  const since = startOfDay();
+  const issued = S.orders.filter((o) => o.status === 'issued' && o.issued_at && new Date(o.issued_at) >= since).sort((a, b) => new Date(b.issued_at) - new Date(a.issued_at));
+  const urgent = ordered.filter((o) => o.urgent).length;
+  const oldest = ordered.length ? ordered.reduce((m, o) => (new Date(o.created_at) < new Date(m.created_at) ? o : m)) : null;
+  const card = (o, col) => `
+    <article class="ocard${o.urgent && col === 'ordered' ? ' urgent' : ''}">
+      <div class="spread"><span class="serial" style="font-size:19px">${esc(o.serial)}</span>
+        <span class="row" style="gap:8px">${o.urgent && col === 'ordered' ? '<span class="tag-urgent">Line stopped</span>' : ''}<span class="when">${col === 'ordered' ? ago(o.created_at) : col === 'picked' ? 'picked ' + ago(o.picked_at) + ' ago' : 'issued ' + hhmm(o.issued_at)}</span></span></div>
+      <div class="cust" style="font-size:14px">${esc(o.customer || '')}${o.model ? ' · ' + esc(o.model) : ''}</div>
+      ${itemsHtml(o)}
+      ${o.note ? `<div class="small" style="color:var(--ink2)">Note: ${esc(o.note)}</div>` : ''}
+      <div class="spread" style="margin-top:4px"><span class="fit">${esc(o.fitter)}</span>
+        ${col === 'ordered' ? `<button type="button" class="btn dark" data-move="${o.id}" data-to="picked">Mark picked</button>` : ''}
+        ${col === 'picked' ? `<span class="row" style="gap:8px"><button type="button" class="btn ghost" data-move="${o.id}" data-to="ordered" style="font-size:13px">Undo</button><button type="button" class="btn red" data-move="${o.id}" data-to="issued">Issued to ${esc(o.fitter)}</button></span>` : ''}
+      </div>
+    </article>`;
+  const col = (title, list, key) => `
+    <section class="col" aria-label="${esc(title)}">
+      <div class="colhead"><h2>${esc(title)}</h2><span class="count">${list.length}</span></div>
+      ${list.length ? list.map((o) => card(o, key)).join('') : '<div class="empty">Nothing here</div>'}
+    </section>`;
+  app.innerHTML = `
+    <div class="stack" style="gap:18px">
+      <div class="spread">
+        <div><h1>Shop floor orders</h1><p class="lede">Line-stopped orders always sit at the top. New orders appear without refreshing.</p></div>
+        <button type="button" class="chip" id="snd" aria-pressed="${S.sound ? 'true' : 'false'}">Sound on new orders</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="small">Waiting to pick</div><div class="v">${ordered.length}</div></div>
+        <div class="stat${urgent ? ' hot' : ''}"><div class="small"${urgent ? ' style="color:var(--red-d);font-weight:700"' : ''}>Line stopped</div><div class="v">${urgent}</div></div>
+        <div class="stat"><div class="small">Picked, to issue</div><div class="v">${picked.length}</div></div>
+        <div class="stat"><div class="small">Issued today</div><div class="v">${issued.length}</div></div>
+        <div class="stat"><div class="small">Oldest waiting</div><div class="v" style="font-size:22px">${oldest ? ago(oldest.created_at) : '—'}</div></div>
+      </div>
+      <div class="cols">${col('Ordered', ordered, 'ordered')}${col('Picked', picked, 'picked')}${col('Issued today', issued.slice(0, 15), 'issued')}</div>
+    </div>`;
+  $('#snd').addEventListener('click', () => { S.sound = !S.sound; ls('sfp_sound', S.sound ? '1' : '0'); if (S.sound) chime(true); renderStores(); });
+  app.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { await api().setStatus(Number(b.dataset.move), b.dataset.to); await refreshOrders(); }
+    catch (e) { b.disabled = false; toast('Could not update: ' + (e.message || e), true); }
+  }));
+}
+let audioCtx = null;
+function chime(force) {
+  if (!S.sound && !force) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime;
+    [880, 1320].forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), s = t0 + i * 0.18;
+      o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.25, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.16);
+      o.start(s); o.stop(s + 0.18);
+    });
+  } catch (e) { /* no audio */ }
+}
+
+/* -------------------------- update schedule ------------------------ */
+let upload = null;   // { name, rows }
+function renderUpload() {
+  upload = null;
+  let cur = null;
+  S.trucks.forEach((t) => { if (t.synced_at && (!cur || t.synced_at > cur.at)) cur = { at: t.synced_at, file: t.source_file || '' }; });
+  const saved = ls('sfp_sync_secret') || '';
+  app.innerHTML = `
+    <div class="stack" style="max-width:720px">
+      <div class="row"><a class="back" href="#trucks">${icon.back}Trucks</a></div>
+      <div><h1>Update the schedule</h1>
+        <p class="lede">${cur ? 'Showing <b>' + esc(cur.file) + '</b>, updated ' + esc(whenLabel(cur.at)) + '.' : 'No schedule loaded yet.'}
+        Do this whenever the Production Schedule changes, e.g. first thing each morning.</p></div>
+      <div class="panel stack" style="gap:16px">
+        <div class="stack" style="gap:6px">
+          <div class="label">1. Download the latest schedule</div>
+          <div style="font-size:14px;line-height:21px;color:var(--ink2)">In OneDrive, open <b>Shared</b>, tick the newest <b>Production Schedule Week …</b> file and press <b>Download</b>.</div>
+        </div>
+        <div class="stack" style="gap:8px">
+          <div class="label">2. Choose it here</div>
+          <label class="btn" style="align-self:flex-start;height:46px">Choose schedule file<input type="file" id="upFile" accept=".xlsm,.xlsx" hidden></label>
+          <div class="small">It's read on this device. Only the ${esc(CONFIG.SHEET)} truck list and kits are sent, never prices or margins.</div>
+        </div>
+        ${S.mode === 'live' ? `
+        <div class="field">
+          <label class="label" for="upSecret">Schedule update code</label>
+          <input id="upSecret" type="password" autocomplete="off" value="${esc(saved)}" placeholder="The sync secret from the setup SQL">
+          <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:2px"><input type="checkbox" id="upRemember" checked> Remember it on this device</label>
+        </div>` : ''}
+        <div id="upPreview"></div>
+      </div>
+    </div>`;
+  $('#upFile').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const box = $('#upPreview');
+    box.innerHTML = '<div class="small" style="font-size:14px">Reading ' + esc(f.name) + '…</div>';
+    try {
+      if (!window.JSZip) await loadScript(CONFIG.JSZIP_URL);
+      const rows = await parseScheduleFile(await f.arrayBuffer(), CONFIG.SHEET, window.JSZip, DOMParser);
+      if (!rows.length) throw new Error('No trucks found on the ' + CONFIG.SHEET + ' tab');
+      upload = { name: f.name, rows: rows };
+      const inBuild = rows.filter((r) => { const st = truckStatus(r.comments); return st && st.wip; }).length;
+      const withKits = rows.filter((r) => r.kits && r.kits.length).length;
+      const older = cur && weekKey(f.name) && weekKey(cur.file) && weekKey(f.name) < weekKey(cur.file);
+      box.innerHTML = `
+        <div class="stack" style="gap:12px;border-top:1px solid var(--line2);padding-top:16px">
+          <div style="font-size:15px"><b>${esc(f.name)}</b></div>
+          <div class="stats">
+            <div class="stat"><div class="small">${esc(CONFIG.SHEET)} trucks</div><div class="v">${rows.length}</div></div>
+            <div class="stat"><div class="small">In build</div><div class="v">${inBuild}</div></div>
+            <div class="stat"><div class="small">With kits</div><div class="v">${withKits}</div></div>
+          </div>
+          ${older ? `<div class="warn">This file is an older week than the one already loaded (${esc(cur.file)}). Check you downloaded the newest.</div>` : ''}
+          <button type="button" class="send" id="upGo">Update to this schedule</button>
+        </div>`;
+      $('#upGo').addEventListener('click', doUpload);
+    } catch (err) { console.error(err); upload = null; box.innerHTML = `<div class="warn">${esc(err.message || err)}</div>`; }
+  });
+}
+async function doUpload() {
+  if (!upload) return;
+  const btn = $('#upGo'); btn.disabled = true; btn.textContent = 'Updating…';
+  const stamp = new Date().toISOString();
+  try {
+    if (S.mode === 'live') {
+      const secret = ($('#upSecret').value || '').trim();
+      if (!secret) throw new Error('Enter the schedule update code first');
+      await live.uploadSchedule(secret, upload.name, upload.rows);
+      ls('sfp_sync_secret', $('#upRemember').checked ? secret : null);
+    } else {
+      ls('sfp_demo_trucks', JSON.stringify(upload.rows.map((r) => Object.assign({}, r, { source_file: upload.name, synced_at: stamp }))));
+    }
+    toast('Schedule updated · ' + upload.rows.length + ' trucks');
+    upload = null;
+    await refreshTrucks();
+    location.hash = '#trucks';
+  } catch (e) {
+    console.error(e);
+    const msg = /unauthori[sz]ed/i.test(e.message || '') ? "That update code isn't right" : (e.message || String(e));
+    toast('Could not update: ' + msg, true);
+    btn.disabled = false; btn.textContent = 'Update to this schedule';
+  }
+}
+
+/* ---------------------------- sign in ------------------------------ */
+function liveReady() { return !!(window.supabase && CONFIG.SUPABASE_KEY && !/^PASTE_/.test(CONFIG.SUPABASE_KEY)); }
+function renderSignIn(msg) {
+  S.view = 'signin';
+  $('#tabs').hidden = true; $('#sync').hidden = true; $('#outBtn').hidden = true;
+  const ready = liveReady();
+  app.innerHTML = `
+    <div class="signin stack" style="gap:18px">
+      <div><h1>Shop Floor Parts</h1><p class="lede">Order parts for the truck you're building. Stores get it straight away.</p></div>
+      ${msg ? `<div class="warn">${esc(msg)}</div>` : ''}
+      ${ready ? `
+      <form class="panel stack" id="signin" style="gap:14px">
+        <div class="field"><label class="label" for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
+        <div class="field"><label class="label" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+        <button type="submit" class="send" style="height:52px;font-size:16px">Sign in</button>
+        <div class="small">Use the shared shop floor account. This tablet stays signed in.</div>
+      </form>` : `<div class="warn">Live mode isn't set up in this file yet (no Supabase key). You can still try it with a schedule file below.</div>`}
+      <div class="or">or</div>
+      <div class="panel stack" style="gap:10px">
+        <div class="label">Try it with a schedule file</div>
+        <div class="small" style="font-size:13px;line-height:19px">Pick the Production Schedule .xlsm. It's read on this device only (${esc(CONFIG.SHEET)} tab) and orders stay on this device, so open the Stores board in a second tab to see them arrive.</div>
+        <label class="btn" style="align-self:flex-start;height:46px">Choose schedule file<input type="file" id="file" accept=".xlsm,.xlsx" hidden></label>
+      </div>
+    </div>`;
+  if (ready) {
+    $('#signin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Signing in…';
+      const { error } = await S.sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
+      if (error) { btn.disabled = false; btn.textContent = 'Sign in'; toast(error.message, true); return; }
+      startLive();
+    });
+  }
+  $('#file').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    toast('Reading ' + f.name + '…');
+    try {
+      if (!window.JSZip) await loadScript(CONFIG.JSZIP_URL);
+      const rows = await parseScheduleFile(await f.arrayBuffer(), CONFIG.SHEET, window.JSZip, DOMParser);
+      if (!rows.length) throw new Error('No trucks found on the ' + CONFIG.SHEET + ' tab');
+      const stamp = new Date().toISOString();
+      ls('sfp_demo_trucks', JSON.stringify(rows.map((r) => Object.assign(r, { source_file: f.name, synced_at: stamp }))));
+      ls('sfp_mode', 'demo');
+      toast(rows.length + ' ' + CONFIG.SHEET + ' trucks loaded');
+      startDemo();
+    } catch (err) { console.error(err); toast(err.message || String(err), true); }
+  });
+}
+
+/* ------------------------------ start ------------------------------ */
+function route() {
+  if (!S.mode) return;
+  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const i = h.indexOf('/');
+  const view = i < 0 ? h : h.slice(0, i), arg = i < 0 ? '' : h.slice(i + 1);
+  const prev = S.view;
+  S.view = ['trucks', 'order', 'orders', 'stores', 'upload'].includes(view) ? view : 'trucks';
+  updateTabs();
+  if (S.view === 'upload') renderUpload();
+  else if (S.view === 'order') renderOrder(arg);
+  else if (S.view === 'orders') renderOrders();
+  else if (S.view === 'stores') renderStores();
+  else renderTrucks();
+  if (prev !== S.view) window.scrollTo(0, 0);
+}
+async function begin() {
+  $('#tabs').hidden = false; $('#outBtn').hidden = false;
+  $('#outBtn').textContent = S.mode === 'live' ? 'Sign out' : 'Exit demo';
+  app.innerHTML = '<p class="lede">Loading trucks…</p>';
+  await Promise.all([refreshTrucks(), refreshOrders()]);
+  S.timers.forEach(clearInterval);
+  S.timers = [
+    setInterval(refreshTrucks, CONFIG.TRUCK_REFRESH_MS),
+    setInterval(refreshOrders, CONFIG.ORDER_POLL_MS),
+    setInterval(() => { updateSync(); if (S.view === 'orders' && !cancelArm) renderOrders(); if (S.view === 'stores') renderStores(); }, 30000)
+  ];
+  route();
+}
+function startLive() {
+  S.mode = 'live'; ls('sfp_mode', 'live');
+  if (S.channel) S.sb.removeChannel(S.channel);
+  S.channel = S.sb.channel('shop-floor-orders')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'shop_floor_orders' }, () => refreshOrders())
+    .subscribe();
+  begin();
+}
+function startDemo() { S.mode = 'demo'; begin(); }
+
+window.addEventListener('hashchange', route);
+window.addEventListener('storage', (e) => { if (S.mode === 'demo' && e.key === demo.key) refreshOrders(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.mode) { refreshOrders(); refreshTrucks(); } });
+$('#outBtn').addEventListener('click', async () => {
+  S.timers.forEach(clearInterval); S.timers = [];
+  if (S.mode === 'live') { if (S.channel) S.sb.removeChannel(S.channel); await S.sb.auth.signOut(); }
+  else { ls('sfp_demo_trucks', null); ls(demo.key, null); }
+  ls('sfp_mode', null); S.mode = null; S.trucks = []; S.orders = []; S.knownIds = null;
+  history.replaceState(null, '', location.pathname + location.search);
+  renderSignIn();
+});
+
+(async function init() {
+  if (liveReady()) S.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  if (ls('sfp_mode') === 'demo' && ls('sfp_demo_trucks')) { startDemo(); return; }
+  if (S.sb) {
+    const { data } = await S.sb.auth.getSession();
+    if (data && data.session) { startLive(); return; }
+  }
+  renderSignIn();
+})();
+})();
+</script>
+</body>
+</html>
