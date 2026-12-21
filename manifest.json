@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Shop Floor Parts",
+  "short_name": "Shop Floor",
+  "description": "Order parts for the truck you're building. Stores get it straight away.",
+  "start_url": "./#trucks",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f5f6",
+  "theme_color": "#101010",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Stores board", "short_name": "Stores", "url": "./#stores", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "My orders", "short_name": "Orders", "url": "./#orders", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
