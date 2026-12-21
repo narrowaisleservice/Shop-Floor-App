@@ -4,8 +4,8 @@
    - Supabase (trucks, orders): never cached, always live.
    - Icons, fonts and the two libraries: saved copy used straight away, refreshed in the background.
    Change VERSION if you ever edit this file. */
-const VERSION = 'sfp-v1';
-const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png'];
+const VERSION = 'sfp-v2';
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './favicon-32.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
