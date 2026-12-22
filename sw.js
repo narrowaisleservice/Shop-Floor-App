@@ -2,9 +2,11 @@
    - The page itself: always fetched fresh when there's a connection (so an update you upload
      shows next time the app opens); the saved copy is only used when there's no signal.
    - Supabase (trucks, orders): never cached, always live.
-   - Icons, fonts and the two libraries: saved copy used straight away, refreshed in the background.
+   - Icons, fonts and the libraries: saved copy used straight away, refreshed in the background.
+   - Parts manuals: the app keeps its own copies in the 'sfp-manuals' cache; this file never deletes it.
    Change VERSION if you ever edit this file. */
-const VERSION = 'sfp-v2';
+const VERSION = 'sfp-v3';
+const KEEP = ['sfp-manuals'];
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './favicon-32.png'];
 
 self.addEventListener('install', (event) => {
@@ -14,7 +16,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && !KEEP.includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -25,6 +27,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   if (url.hostname.endsWith('supabase.co') || url.hostname.endsWith('supabase.in')) return;
+  if (/\.pdf$/i.test(url.pathname)) return;   // manuals are saved by the app itself, not twice
 
   if (req.mode === 'navigate') {
     event.respondWith(

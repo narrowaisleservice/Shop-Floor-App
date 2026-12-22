@@ -191,9 +191,107 @@ textarea{width:100%;height:68px;resize:vertical;border:1.5px solid #d9dadd;borde
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:50;max-width:calc(100% - 32px)}
 #toast.bad{background:var(--red-d)}
 
+/* parts manuals list */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.mcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(16,16,16,.04)}
+.mcard:hover{border-color:var(--red)}
+.mcover{display:block;height:240px;position:relative;overflow:hidden;background:#ececef;border-bottom:1px solid var(--line)}
+.mcover img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.mph{position:absolute;inset:0;background:var(--ink);color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.mph::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--red) 0 42%,var(--red2) 42% 64%,var(--maroon) 64% 84%,var(--deep) 84% 100%)}
+.mph small{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#b9bcc2}
+.mph b{font-family:var(--head);font-weight:600;font-size:24px;line-height:28px}
+.mbody{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.mmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.msaved{font-weight:700}
+.msaved.on{color:var(--ok-fg)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:500;color:inherit;text-decoration:underline}
+
+/* flip-book viewer */
+body.v-lock{overflow:hidden}
+.viewer{position:fixed;inset:0;z-index:40;background:#242427;color:#fff;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.v-top,.v-bottom{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--ink);flex-shrink:0}
+.v-top{min-height:62px;border-bottom:1px solid #2d2d31}
+.v-bottom{min-height:58px;border-top:1px solid #2d2d31;gap:16px}
+.v-btn{height:44px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid #4a4a4e;background:transparent;color:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+.v-btn[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+.v-btn:disabled{opacity:.35}
+.v-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.v-title b{font-family:var(--head);font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-title span{font-size:13px;color:#b9bcc2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-tools{display:flex;gap:6px}
+.v-main{flex:1;min-height:0;display:flex;position:relative}
+.v-stage{flex:1;min-width:0;position:relative;display:flex;padding:18px 72px}
+.v-host{flex:1;min-width:0;min-height:0;position:relative;touch-action:none;-webkit-user-select:none;user-select:none}
+.v-book{width:100%;height:100%}
+.v-book .stf__wrapper{position:relative;width:100%;height:100%}
+.pf-page{background:#fff;overflow:hidden}
+.pf-sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%}
+.pf-sheet canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.pf-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a9acb2;font-size:15px;font-weight:600}
+.pf-hl{position:absolute;inset:0;pointer-events:none}
+.pf-hl i{position:absolute;background:rgba(255,204,0,.42);box-shadow:0 0 0 2px rgba(223,10,30,.9);border-radius:2px}
+.pf-hl.flash i{animation:hlflash 1.1s ease-in-out 3}
+@keyframes hlflash{0%,100%{box-shadow:0 0 0 2px rgba(223,10,30,.9)}50%{box-shadow:0 0 0 7px rgba(223,10,30,.35)}}
+.v-nav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:110px;border-radius:12px;border:0;background:rgba(255,255,255,.09);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3}
+.v-nav:active{background:rgba(255,255,255,.2)}
+.v-nav:disabled{opacity:.2}
+.v-nav.prev{left:9px}.v-nav.next{right:9px}
+.v-load{position:absolute;inset:0;z-index:5;background:#242427;display:flex;align-items:center;justify-content:center}
+.v-load-box{width:min(440px,calc(100% - 40px));display:flex;flex-direction:column;gap:14px;text-align:center}
+.v-load .btn{border-color:#fff}
+.v-bar{height:8px;border-radius:4px;background:#3a3a3f;overflow:hidden}
+.v-bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.v-bar.busy i{width:35%;animation:vbusy 1.1s ease-in-out infinite}
+@keyframes vbusy{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.v-load-s{font-size:14px;color:#c9cbd0;line-height:21px}
+.v-num{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.v-num input{width:66px;height:42px;border-radius:8px;border:1px solid #4a4a4e;background:#1d1d20;color:#fff;text-align:center;font-family:var(--mono);font-size:16px}
+#vSlider{flex:1;min-width:80px;accent-color:var(--red);height:34px}
+.v-hint{font-size:13px;color:#9a9da3;white-space:nowrap}
+
+/* panel: search, contents, pages */
+.v-panel{width:390px;flex-shrink:0;background:#fff;color:var(--ink);display:flex;flex-direction:column;min-height:0;border-left:1px solid #2d2d31}
+.v-ptabs{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--line);align-items:center}
+.v-ptabs .seg{flex:1}
+.v-ptabs .seg button{color:var(--ink)}
+.v-pbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px}
+.v-ci{display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;font-size:14px;min-height:44px;color:var(--ink)}
+.v-ci.h{font-family:var(--head);font-weight:600;font-size:15px;margin-top:8px}
+.v-ci.sub{padding-left:22px}
+.v-ci:hover{background:#f5f5f6}
+.v-ci[aria-current="true"]{background:#fff3f3;color:var(--red-d);font-weight:700}
+.v-ci .pg{font-family:var(--mono);font-size:13px;color:var(--muted);flex-shrink:0}
+.v-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.v-th{border:2px solid transparent;border-radius:8px;background:transparent;padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ink)}
+.v-th[aria-current="true"]{border-color:var(--red)}
+.v-thimg{width:100%;aspect-ratio:595/842;background:#f0f0f2;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.v-thimg img{max-width:100%;max-height:100%;display:block}
+.v-hit{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;color:var(--ink)}
+.v-hit:hover{border-color:var(--red)}
+.v-hit b{font-size:14px}
+.v-hit .sec{font-size:12px;color:var(--muted)}
+.v-snip{font-family:var(--mono);font-size:12px;line-height:17px;color:var(--ink2);overflow-wrap:anywhere}
+.v-snip mark{background:#ffe066;color:inherit;border-radius:2px;padding:0 1px}
+
+/* zoom */
+.v-zoom{position:absolute;inset:0;z-index:20;background:#18181a;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.z-area{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.z-area:active{cursor:grabbing}
+.z-sheet{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;box-shadow:0 10px 34px rgba(0,0,0,.55);will-change:transform}
+.z-sheet canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+
+@media (max-width:1000px){ .v-panel{position:absolute;right:0;top:0;bottom:0;z-index:10;box-shadow:-14px 0 34px rgba(0,0,0,.4)} }
+@media (max-width:860px){ .v-hide-m{display:none} }
+@media (max-width:700px){ .v-hide-s{display:none} .v-stage{padding:8px} .v-nav{width:40px;height:84px;background:rgba(16,16,16,.32)} .v-nav.prev{left:4px} .v-nav.next{right:4px}
+  .v-panel{width:100%} .v-tools{gap:4px} .v-top,.v-bottom{padding:6px 8px;gap:8px} .v-btn{padding:0 10px} }
+
 @media (max-width:1320px){ .brand .sub{display:none} }
 @media (max-width:1120px){ .order{grid-template-columns:300px minmax(0,1fr)} .order .basket{grid-column:1 / -1} }
 @media (max-width:760px){ main{padding:16px} .top{padding:10px 16px} .order{grid-template-columns:minmax(0,1fr)} .brand .sub{display:none} h1{font-size:24px} }
+@media (max-width:560px){ .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch} .tabs::-webkit-scrollbar{display:none} .tab{flex-shrink:0;padding:0 12px} }
 @media (prefers-reduced-motion: no-preference){ .card,.chip,.btn{transition:border-color .12s,background-color .12s} }
 </style>
 </head>
@@ -204,6 +302,7 @@ textarea{width:100%;height:68px;resize:vertical;border:1.5px solid #d9dadd;borde
     <a class="tab" href="#trucks" data-tab="trucks">Trucks</a>
     <a class="tab" href="#orders" data-tab="orders">Orders <span class="n" id="openN" hidden></span></a>
     <a class="tab" href="#stores" data-tab="stores">Stores</a>
+    <a class="tab" href="#manuals" data-tab="manuals">Manuals</a>
     <a class="tab" href="#production" data-tab="production">Production</a>
   </nav>
   <a class="sync" id="sync" href="#upload" title="Update the schedule" hidden><span class="dot" id="syncDot"></span><span id="syncText"></span></a>
@@ -228,7 +327,11 @@ const CONFIG = {
   TRUCK_REFRESH_MS: 5 * 60 * 1000,                     // re-read the schedule every 5 min
   ORDER_POLL_MS: 30 * 1000,                            // backup poll if live updates drop
   STALE_AFTER_HOURS: 20,                               // schedule older than this shows orange
-  JSZIP_URL: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+  JSZIP_URL: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+  MANUALS_BUCKET: 'manuals',                           // private Storage bucket holding the manual PDFs
+  PDFJS_URL: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  PDFJS_WORKER_URL: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  PAGEFLIP_URL: 'https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js'
 };
 
 /* ----------------------------- helpers ----------------------------- */
@@ -247,6 +350,7 @@ const icon = {
   back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   minus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
   plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.3 5 7.6 4.5 4 4.5v14c3.6 0 6.3.5 8 2 1.7-1.5 4.4-2 8-2v-14c-3.6 0-6.3.5-8 2z"/><path d="M12 6.5v14"/></svg>',
   warn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b00818" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>'
 };
 function whenLabel(iso) {
@@ -534,7 +638,7 @@ function updateOpenCount() {
 }
 function updateTabs() {
   document.querySelectorAll('[data-tab]').forEach((a) => {
-    const on = a.dataset.tab === S.view || (S.view === 'order' && a.dataset.tab === 'trucks');
+    const on = a.dataset.tab === S.view || (S.view === 'order' && a.dataset.tab === 'trucks') || (S.view === 'manual' && a.dataset.tab === 'manuals');
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -635,6 +739,7 @@ function renderOrder(serial) {
             <div class="truck-cust">${esc(t.customer || '—')}</div>
           </div>
           <dl class="facts">${facts}</dl>
+          <div id="manBtn" style="display:flex"></div>
           ${t.issues ? `<div class="callout">${icon.warn}<div><div class="t">Issues on the schedule</div><div style="font-size:14px;line-height:20px">${esc(t.issues)}</div></div></div>` : ''}
           ${longComment ? `<div class="note-box"><div class="small" style="font-weight:700">Comments</div>${esc(longComment)}</div>` : ''}
           <div class="small" style="line-height:18px">${esc([t.section, CONFIG.SHEET + ' tab'].filter(Boolean).join(' · '))}<br>${esc(t.source_file || '')}</div>
@@ -696,7 +801,7 @@ function renderOrder(serial) {
   $('#urg').addEventListener('click', (e) => { const b = e.target.closest('[data-urgent]'); if (!b) return; S.urgent = b.dataset.urgent === '1'; renderUrgent(); });
   $('#note').addEventListener('input', (e) => { S.note = e.target.value; });
   $('#send').addEventListener('click', sendOrder);
-  renderFitters(); renderUrgent(); renderOrderParts();
+  renderFitters(); renderUrgent(); renderOrderParts(); fillManualButton();
 }
 function renderFitters() {
   $('#fitters').innerHTML = CONFIG.FITTERS.map((n) => `<button type="button" class="chip" data-fitter="${esc(n)}" aria-pressed="${n === S.fitter ? 'true' : 'false'}">${esc(n)}</button>`).join('');
@@ -1092,6 +1197,886 @@ async function doUpload() {
   }
 }
 
+/* ---------------------------- parts manuals ------------------------ */
+/* Manuals are PDFs kept in a private Supabase Storage bucket. Each tablet downloads a manual once,
+   keeps a copy (Cache Storage, so it opens offline), and shows it as a flip book. */
+const MAN = { list: [], loaded: false, err: null, local: null, loading: null, worker: null };
+const MCACHE = 'sfp-manuals';
+const normName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const fmtMB = (n) => (n ? (n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0) + ' MB' : '');
+const manualKey = (id) => new URL('__manuals/' + encodeURIComponent(id), location.href).href;
+
+live.loadManuals = async function () {
+  const { data, error } = await S.sb.from('shop_floor_manuals').select('*').order('sort', { ascending: true }).order('title', { ascending: true });
+  if (error) throw error;
+  return data || [];
+};
+live.manualFile = async function (m) {
+  const { data, error } = await S.sb.storage.from(CONFIG.MANUALS_BUCKET).list('', { limit: 1000, sortBy: { column: 'name', order: 'asc' } });
+  if (error) throw error;
+  const files = (data || []).filter((f) => f && f.id && /\.pdf$/i.test(f.name || ''));
+  const want = normName(m.file_path);
+  const f = files.find((x) => x.name === m.file_path) || files.find((x) => normName(x.name) === want);
+  if (!f) { const e = new Error('missing'); e.missing = true; e.files = files.map((x) => x.name); throw e; }
+  const md = f.metadata || {};
+  return { name: f.name, version: String(md.eTag || md.lastModified || f.updated_at || ''), size: md.size || m.size_bytes || 0 };
+};
+live.manualUrl = async function (name) {
+  const { data, error } = await S.sb.storage.from(CONFIG.MANUALS_BUCKET).createSignedUrl(name, 900);
+  if (error) throw error;
+  return data.signedUrl;
+};
+demo.loadManuals = async () => [];
+
+async function refreshManuals() {
+  if (MAN.loading) return MAN.loading;
+  MAN.loading = (async () => {
+    try {
+      MAN.list = await api().loadManuals(); MAN.err = null;
+      if (S.mode === 'live') ls('sfp_manuals', JSON.stringify(MAN.list));
+    } catch (e) {
+      console.error(e); MAN.err = e;
+      if (!MAN.list.length) { try { MAN.list = JSON.parse(ls('sfp_manuals') || '[]'); } catch (x) { MAN.list = []; } }
+    }
+    MAN.loaded = true; MAN.loading = null;
+    if (S.view === 'manuals') renderManualCards();
+    if (S.view === 'order') fillManualButton();
+  })();
+  return MAN.loading;
+}
+function manualForTruck(t) {
+  if (!t) return null;
+  const model = String(t.model || '').toLowerCase();
+  const specific = MAN.list.find((m) => (m.models || []).length && m.models.some((w) => w && model.includes(String(w).toLowerCase())));
+  return specific || MAN.list.find((m) => !(m.models || []).length) || null;
+}
+function fillManualButton() {
+  const box = $('#manBtn'); if (!box) return;
+  const m = manualForTruck(S.bySerial.get(S.basketFor));
+  box.innerHTML = m ? `<a class="btn ghost" href="#manual/${encodeURIComponent(m.id)}" style="align-self:flex-start">${icon.book}Parts manual</a>` : '';
+}
+
+async function manualCached(id) {
+  try { const c = await caches.open(MCACHE); return await c.match(manualKey(id)); } catch (e) { return null; }
+}
+async function forgetManual(id) {
+  try {
+    const c = await caches.open(MCACHE); const base = manualKey(id);
+    const keys = await c.keys(); await Promise.all(keys.filter((r) => r.url === base || r.url.indexOf(base + '/') === 0).map((r) => c.delete(r)));
+  } catch (e) { /* ignore */ }
+}
+const thumbKey = (i) => manualKey(V.id) + '/t/' + i + '/' + encodeURIComponent(V.ver || '');
+function setThumb(i, blob, keep) {
+  if (!V.open || V.thumbs[i] || !blob) return;
+  V.thumbs[i] = URL.createObjectURL(blob);
+  const b = document.querySelector('#vPBody .v-th[data-go="' + i + '"] .v-thimg');
+  if (b) b.innerHTML = '<img src="' + V.thumbs[i] + '" alt="">';
+  if (keep && V.id !== 'local' && V.ver) caches.open(MCACHE).then((c) => c.put(thumbKey(i), new Response(blob, { headers: { 'content-type': 'image/jpeg' } }))).catch(() => {});
+}
+function thumbFromCanvas(i, src) {
+  if (V.thumbs[i] || !src.width) return;
+  const k = 220 / Math.max(src.width, src.height);
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(src.width * k)); c.height = Math.max(1, Math.round(src.height * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  c.toBlob((b) => setThumb(i, b, true), 'image/jpeg', 0.7);
+}
+async function manualBytes(m, onProgress) {
+  let cache = null; try { cache = await caches.open(MCACHE); } catch (e) { /* no Cache Storage */ }
+  const hit = cache ? await cache.match(manualKey(m.id)) : null;
+  let file = null;
+  try { file = await live.manualFile(m); } catch (e) { if (!hit) throw e; }
+  if (hit && (!file || file.version === hit.headers.get('x-sfp-version'))) return { bytes: new Uint8Array(await hit.arrayBuffer()), cached: true, version: hit.headers.get('x-sfp-version') || '' };
+  const res = await fetch(await live.manualUrl(file.name));
+  if (!res.ok) throw new Error('The download stopped (' + res.status + ')');
+  const total = +res.headers.get('content-length') || file.size || 0;
+  let bytes;
+  if (res.body && res.body.getReader) {
+    const rd = res.body.getReader(); const parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProgress && onProgress(got, total); }
+    bytes = new Uint8Array(got); let o = 0; parts.forEach((p) => { bytes.set(p, o); o += p.length; });
+  } else bytes = new Uint8Array(await res.arrayBuffer());
+  if (cache) {
+    try { await cache.put(manualKey(m.id), new Response(bytes.slice(0), { headers: { 'content-type': 'application/pdf', 'x-sfp-version': file.version, 'x-sfp-size': String(bytes.length) } })); }
+    catch (e) { console.warn('Could not keep a copy of the manual', e); }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+  }
+  return { bytes: bytes, cached: false, version: file.version };
+}
+let pdfLibs = null;
+function loadPdfLibs() {
+  if (!pdfLibs) {
+    pdfLibs = Promise.all([
+      window.pdfjsLib ? null : loadScript(CONFIG.PDFJS_URL),
+      (window.St && window.St.PageFlip) ? null : loadScript(CONFIG.PAGEFLIP_URL)
+    ]).then(() => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = CONFIG.PDFJS_WORKER_URL;
+      [CONFIG.PDFJS_URL, CONFIG.PDFJS_WORKER_URL, CONFIG.PAGEFLIP_URL].forEach((u) => { fetch(u).catch(() => {}); });   // keep copies for offline
+    }).catch((e) => { pdfLibs = null; throw e; });
+  }
+  return pdfLibs;
+}
+
+/* --------------------------- manuals list -------------------------- */
+function renderManuals() {
+  app.innerHTML = `
+    <div class="stack" style="gap:18px">
+      <div class="spread">
+        <div><h1>Parts manuals</h1><p class="lede">Flick through them like the paper copy. Search a part number to jump to the page it's on.</p></div>
+        <label class="btn ghost" style="cursor:pointer">Open a PDF on this device<input type="file" id="localPdf" accept="application/pdf,.pdf" hidden></label>
+      </div>
+      <div id="mNote"></div>
+      <div class="mgrid" id="mGrid"></div>
+    </div>`;
+  $('#localPdf').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    MAN.local = { id: 'local', title: f.name.replace(/\.pdf$/i, ''), subtitle: 'From this device · not shared', bytes: new Uint8Array(await f.arrayBuffer()), contents: [], page_rotation: {} };
+    location.hash = '#manual/local';
+  });
+  renderManualCards();
+  if (!MAN.loading) refreshManuals();
+}
+function manualErrText(e) {
+  const msg = String((e && (e.message || e.code)) || e || '');
+  if (/PGRST205|42P01|shop_floor_manuals/i.test(msg + (e && e.code))) return 'Manuals aren\u2019t switched on in Supabase yet. Run the latest shop_floor_setup.sql in the SQL Editor.';
+  if (/42501|permission/i.test(msg + (e && e.code))) return 'This login can\u2019t read the manuals list. Run the latest shop_floor_setup.sql in the SQL Editor.';
+  return 'Couldn\u2019t reach the manuals list (' + msg + '). Showing what this device saved last time.';
+}
+function renderManualCards() {
+  const grid = $('#mGrid'); if (!grid) return;
+  const note = $('#mNote');
+  if (S.mode === 'demo') note.innerHTML = '<div class="warn">Manuals sit behind the shop floor sign-in, so the demo has none. You can still try the flip book with "Open a PDF on this device".</div>';
+  else if (MAN.err) note.innerHTML = `<div class="warn">${esc(manualErrText(MAN.err))}</div>`;
+  else note.innerHTML = '';
+  if (!MAN.loaded) { grid.innerHTML = '<p class="lede">Loading manuals…</p>'; return; }
+  if (!MAN.list.length) { grid.innerHTML = S.mode === 'demo' ? '' : '<div class="empty" style="grid-column:1/-1">No manuals yet.</div>'; return; }
+  grid.innerHTML = MAN.list.map((m) => {
+    const id = encodeURIComponent(m.id);
+    const cover = ls('sfp_mcover_' + m.id);
+    const last = +ls('sfp_mpage_' + m.id) || 0;
+    const covers = (m.models || []).length ? 'Opens from ' + m.models.join(', ') + ' trucks' : 'Opens from every truck\u2019s order screen';
+    return `<article class="mcard">
+      <a class="mcover" href="#manual/${id}" aria-label="Open ${esc(m.title)}">${cover ? `<img src="${esc(cover)}" alt="">` : `<span class="mph"><small>Parts manual</small><b>${esc(m.title)}</b></span>`}</a>
+      <div class="mbody">
+        <div><h2>${esc(m.title)}</h2>${m.subtitle ? `<div class="small" style="margin-top:4px;line-height:18px">${esc(m.subtitle)}</div>` : ''}</div>
+        <div class="mmeta">${m.pages ? `<span>${m.pages} pages</span>` : ''}${m.size_bytes ? `<span>${fmtMB(m.size_bytes)}</span>` : ''}<span class="msaved" data-saved="${esc(m.id)}"></span></div>
+        <div class="small">${esc(covers)}</div>
+        <div class="row" style="margin-top:auto">
+          <a class="btn dark" href="#manual/${id}">${last > 1 ? 'Carry on at page ' + last : 'Open'}</a>
+          ${last > 1 ? `<a class="btn ghost" href="#manual/${id}/1">From the start</a>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+  grid.querySelectorAll('[data-saved]').forEach(async (el) => {
+    const hit = await manualCached(el.dataset.saved);
+    if (hit) {
+      el.className = 'msaved on'; el.innerHTML = 'Saved on this device · <button type="button" class="linkbtn">remove</button>';
+      el.querySelector('button').addEventListener('click', async () => { await forgetManual(el.dataset.saved); renderManualCards(); toast('Removed from this device. It downloads again next time.'); });
+    } else { el.className = 'msaved'; el.textContent = 'Downloads the first time'; }
+  });
+}
+
+/* ------------------------------ viewer ----------------------------- */
+let V = { open: false, gen: 0 };
+const vIcon = {
+  list: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  grid: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="6.5" height="8" rx="1"/><rect x="13.5" y="3" width="6.5" height="8" rx="1"/><rect x="4" y="13" width="6.5" height="8" rx="1"/><rect x="13.5" y="13" width="6.5" height="8" rx="1"/></svg>',
+  search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  zoom: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>',
+  minus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
+  plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  left: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  right: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+  rotate: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
+  close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  fit: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'
+};
+
+function viewerShell(m) {
+  const el = document.createElement('div');
+  el.className = 'viewer'; el.id = 'viewer';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', m.title);
+  el.innerHTML = `
+    <div class="v-top">
+      <button type="button" class="v-btn" id="vClose" aria-label="Close the manual">${icon.back}<span class="v-hide-s">Close</span></button>
+      <div class="v-title"><b>${esc(m.title)}</b><span id="vSection">${esc(m.subtitle || '')}</span></div>
+      <div class="v-tools">
+        <button type="button" class="v-btn" data-panel="search" aria-pressed="false" title="Search">${vIcon.search}<span class="v-hide-m">Search</span></button>
+        <button type="button" class="v-btn" data-panel="contents" aria-pressed="false" title="Contents">${vIcon.list}<span class="v-hide-m">Contents</span></button>
+        <button type="button" class="v-btn" data-panel="pages" aria-pressed="false" title="All pages">${vIcon.grid}<span class="v-hide-m">Pages</span></button>
+        <button type="button" class="v-btn" id="vZoomBtn" title="Zoom in">${vIcon.zoom}<span class="v-hide-m">Zoom</span></button>
+      </div>
+    </div>
+    <div class="v-main">
+      <div class="v-stage" id="vStage">
+        <button type="button" class="v-nav prev" id="vPrev" aria-label="Previous page">${vIcon.left}</button>
+        <div class="v-host" id="vHost"></div>
+        <button type="button" class="v-nav next" id="vNext" aria-label="Next page">${vIcon.right}</button>
+        <div class="v-load" id="vLoad"><div class="v-load-box">
+          <b id="vLoadT" style="font-family:var(--head);font-size:18px">Opening the manual…</b>
+          <div class="v-bar busy" id="vBarW"><i id="vBar"></i></div>
+          <span class="v-load-s" id="vLoadS"></span>
+          <div class="row" id="vLoadA" style="justify-content:center"></div>
+        </div></div>
+      </div>
+      <aside class="v-panel" id="vPanel" hidden aria-label="Manual tools">
+        <div class="v-ptabs">
+          <div class="seg" role="group" aria-label="Show">
+            <button type="button" data-ptab="search">Search</button>
+            <button type="button" data-ptab="contents">Contents</button>
+            <button type="button" data-ptab="pages">Pages</button>
+          </div>
+          <button type="button" class="sq" id="vPClose" aria-label="Close the panel">${vIcon.close}</button>
+        </div>
+        <div class="v-pbody" id="vPBody"></div>
+      </aside>
+    </div>
+    <div class="v-bottom">
+      <label class="v-num"><span id="vPgW">Page</span> <input id="vNum" type="number" inputmode="numeric" min="1" value="1" aria-label="Go to page"> <span id="vOf"></span></label>
+      <input type="range" id="vSlider" min="1" max="1" value="1" aria-label="Move through the pages">
+      <span class="v-hint v-hide-s" id="vHint">Swipe or drag a corner to turn · double-tap to zoom</span>
+    </div>
+    <div class="v-zoom" id="vZoom" hidden>
+      <div class="v-top">
+        <button type="button" class="v-btn" id="zBack">${icon.back}<span class="v-hide-s">Back to the book</span></button>
+        <div class="v-title"><b id="zTitle">Page 1</b><span id="zSec"></span></div>
+        <div class="v-tools">
+          <button type="button" class="v-btn" id="zPrev" aria-label="Previous page">${vIcon.left}</button>
+          <button type="button" class="v-btn" id="zNext" aria-label="Next page">${vIcon.right}</button>
+          <button type="button" class="v-btn v-hide-s" id="zOut" aria-label="Zoom out">${vIcon.minus}</button>
+          <button type="button" class="v-btn v-hide-s" id="zIn" aria-label="Zoom in">${vIcon.plus}</button>
+          <button type="button" class="v-btn" id="zFit" aria-label="Fit the page">${vIcon.fit}</button>
+          <button type="button" class="v-btn" id="zRot" aria-label="Turn the page round">${vIcon.rotate}</button>
+        </div>
+      </div>
+      <div class="z-area" id="zArea"><div class="z-sheet" id="zSheet"></div></div>
+    </div>`;
+  return el;
+}
+function setLoad(title, frac, sub) {
+  const box = $('#vLoad'); if (!box) return;
+  box.hidden = false; $('#vLoadT').textContent = title; $('#vLoadS').textContent = sub || ''; $('#vLoadA').innerHTML = '';
+  $('#vBarW').hidden = false;
+  if (frac == null) { $('#vBarW').classList.add('busy'); $('#vBar').style.width = ''; }
+  else { $('#vBarW').classList.remove('busy'); $('#vBar').style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%'; }
+}
+function loadError(e, m) {
+  console.error(e);
+  const box = $('#vLoad'); if (!box) return;
+  let t = 'Couldn\u2019t open the manual', s = String((e && e.message) || e);
+  if (e && e.missing) {
+    t = 'The PDF isn\u2019t uploaded yet';
+    s = 'In Supabase, open Storage \u2192 manuals and upload ' + m.file_path + '.' + (e.files && e.files.length ? ' Files there now: ' + e.files.join(', ') + '.' : ' The bucket is empty.');
+  } else if (!navigator.onLine) { t = 'No signal'; s = 'This manual hasn\u2019t been saved on this device yet. Open it once with a connection and it works offline after that.'; }
+  else if (/Could not load/i.test(s)) s = 'The flip-book viewer didn\u2019t load. Check the connection and try again.';
+  setLoad(t, 0, s); $('#vBarW').hidden = true;
+  $('#vLoadA').innerHTML = '<button type="button" class="btn" id="vRetry">Try again</button>';
+  $('#vRetry').addEventListener('click', () => { const id = V.id; closeViewer(); openViewer(id, 0); });
+}
+
+async function openViewer(id, page) {
+  if (V.open && V.id === id) { if (page && V.pf) goPage(page - 1); return; }
+  closeViewer();
+  if (!MAN.loaded && id !== 'local') await refreshManuals();
+  const m = id === 'local' ? MAN.local : MAN.list.find((x) => x.id === id);
+  if (!m) { toast(id === 'local' ? 'Pick the PDF again' : 'That manual isn\u2019t on the list any more', true); location.hash = '#manuals'; return; }
+  const gen = V.gen + 1;
+  V = { open: true, gen: gen, id: id, m: m, doc: null, pf: null, n: 0, cur: 0, spread: false, els: [], rendered: new Map(), want: [], busy: false,
+    rot: {}, override: {}, text: [], textCount: 0, textDone: false, q: '', hits: new Map(), flash: -1, panel: null, thumbs: [], thumbQ: [], thumbBusy: false,
+    z: null, ratio: 595 / 842, tap: null, lastSize: '' };
+  V.firstPaint = new Promise((res) => { V.painted = res; setTimeout(res, 4000); });
+  if (id !== 'local') { try { V.override = JSON.parse(ls('sfp_mrot_' + id) || '{}') || {}; } catch (e) { V.override = {}; } }
+  document.body.appendChild(viewerShell(m));
+  document.body.classList.add('v-lock');
+  wireViewer();
+  try {
+    setLoad('Opening the manual…', null);
+    await loadPdfLibs();
+    if (V.gen !== gen) return;
+    let bytes;
+    if (m.bytes) { bytes = m.bytes.slice(0); V.ver = ''; }
+    else {
+      const r = await manualBytes(m, (got, total) => { if (V.gen === gen) setLoad('Saving the manual on this device…', total ? got / total : null, fmtMB(got) + (total ? ' of ' + fmtMB(total) : '') + ' · only the first time'); });
+      bytes = r.bytes; V.ver = r.version || '';
+    }
+    if (V.gen !== gen) return;
+    setLoad('Opening the manual…', null);
+    if (!MAN.worker) { try { MAN.worker = new window.pdfjsLib.PDFWorker({ name: 'sfp-manuals' }); } catch (e) { MAN.worker = null; } }
+    const doc = await window.pdfjsLib.getDocument(Object.assign({ data: bytes, isEvalSupported: false }, MAN.worker ? { worker: MAN.worker } : {})).promise;
+    if (V.gen !== gen) { doc.destroy(); return; }
+    V.doc = doc; V.n = doc.numPages;
+    const p1 = await doc.getPage(1); const v1 = p1.getViewport({ scale: 1 });
+    V.ratio = v1.width < v1.height ? v1.width / v1.height : v1.height / v1.width;
+    $('#vSlider').max = V.n; $('#vNum').max = V.n; $('#vOf').textContent = 'of ' + V.n;
+    const start = Math.max(0, Math.min(V.n - 1, (page || +ls('sfp_mpage_' + id) || 1) - 1));
+    buildBook(start);
+    $('#vLoad').hidden = true;
+    extractText(gen);
+    if (id !== 'local') saveCover(gen);
+  } catch (e) { if (V.gen === gen) loadError(e, m); }
+}
+function leaveViewer() { location.hash = S.manualFrom && !/^#manual\//.test(S.manualFrom) ? S.manualFrom : '#manuals'; }
+function closeViewer() {
+  if (!V.open) return;
+  const old = V; V = { open: false, gen: old.gen + 1 };
+  try { if (old.pf) old.pf.destroy(); } catch (e) { /* already gone */ }
+  try { if (old.ro) old.ro.disconnect(); if (old.io) old.io.disconnect(); } catch (e) { /* ignore */ }
+  try { if (old.doc) old.doc.destroy(); } catch (e) { /* ignore */ }
+  (old.thumbs || []).forEach((u) => { if (u) URL.revokeObjectURL(u); });
+  document.removeEventListener('keydown', viewerKey);
+  const el = $('#viewer'); if (el) el.remove();
+  document.body.classList.remove('v-lock');
+}
+function viewerKey(e) {
+  if (!V.open || /^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) {
+    if (e.key === 'Escape' && V.open && e.target && e.target.id === 'vQ') e.target.blur();
+    return;
+  }
+  if (e.key === 'Escape') { if (V.z) closeZoom(); else if (V.panel) setPanel(null); else leaveViewer(); }
+  else if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (V.z) zoomPage(1); else if (V.pf) V.pf.flipNext(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (V.z) zoomPage(-1); else if (V.pf) V.pf.flipPrev(); }
+  else if ((e.key === '+' || e.key === '=') && V.z) zoomBy(1.4);
+  else if (e.key === '-' && V.z) zoomBy(1 / 1.4);
+}
+function wireViewer() {
+  $('#vClose').addEventListener('click', leaveViewer);
+  $('#vPrev').addEventListener('click', () => V.pf && V.pf.flipPrev());
+  $('#vNext').addEventListener('click', () => V.pf && V.pf.flipNext());
+  $('#vZoomBtn').addEventListener('click', () => { if (V.pf) openZoom(visiblePages(V.cur)[0]); });
+  document.querySelectorAll('#viewer [data-panel]').forEach((b) => b.addEventListener('click', () => setPanel(V.panel === b.dataset.panel ? null : b.dataset.panel)));
+  document.querySelectorAll('#viewer [data-ptab]').forEach((b) => b.addEventListener('click', () => setPanel(b.dataset.ptab)));
+  $('#vPClose').addEventListener('click', () => setPanel(null));
+  const num = $('#vNum');
+  num.addEventListener('change', () => { const p = parseInt(num.value, 10); if (p >= 1 && p <= V.n) goPage(p - 1); else num.value = V.cur + 1; });
+  num.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); num.blur(); num.dispatchEvent(new Event('change')); } });
+  const sl = $('#vSlider');
+  sl.addEventListener('input', () => { num.value = sl.value; $('#vSection').textContent = sectionFor(+sl.value - 1) || ''; });
+  sl.addEventListener('change', () => goPage(+sl.value - 1));
+  document.addEventListener('keydown', viewerKey);
+  const host = $('#vHost');
+  // double-tap / double-click a page to zoom in on it; pinch out opens zoom too
+  const pts = new Map(); let pinch0 = 0;
+  host.addEventListener('pointerdown', (e) => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY, t: Date.now() });
+    if (pts.size === 2) { const [a, b] = Array.from(pts.values()); pinch0 = Math.hypot(a.x - b.x, a.y - b.y); }
+  });
+  host.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId); p.mx = e.clientX; p.my = e.clientY;
+    if (pts.size === 2 && pinch0) {
+      const [a, b] = Array.from(pts.values());
+      const d = Math.hypot((a.mx || a.x) - (b.mx || b.x), (a.my || a.y) - (b.my || b.y));
+      if (d > pinch0 * 1.25) {
+        const mx = ((a.mx || a.x) + (b.mx || b.x)) / 2, my = ((a.my || a.y) + (b.my || b.y)) / 2;
+        pts.clear(); pinch0 = 0; openZoom(pageAt(mx, my), { x: mx, y: my, s: 2 });
+      }
+    }
+  });
+  const up = (e) => {
+    const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0;
+    if (!p || pts.size) return;
+    const moved = Math.hypot((p.mx || p.x) - p.x, (p.my || p.y) - p.y);
+    if (moved > 12 || Date.now() - p.t > 350) { V.tap = null; return; }
+    const now = Date.now();
+    if (V.tap && now - V.tap.t < 380 && Math.hypot(V.tap.x - p.x, V.tap.y - p.y) < 40) { V.tap = null; openZoom(pageAt(p.x, p.y), { x: p.x, y: p.y, s: 2.5 }); }
+    else V.tap = { t: now, x: p.x, y: p.y };
+  };
+  host.addEventListener('pointerup', up);
+  host.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); pinch0 = 0; });
+  let rt = null;
+  V.ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(relayout, 160); });
+  V.ro.observe(host);
+  wireZoom();
+}
+function pageAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const pg = el && el.closest && el.closest('.pf-page');
+  if (pg && pg.dataset.pg != null) return +pg.dataset.pg;
+  const vis = visiblePages(V.cur);
+  if (vis.length > 1) { const r = $('#vHost').getBoundingClientRect(); return x < r.left + r.width / 2 ? vis[0] : vis[1]; }
+  return vis[0];
+}
+
+/* the book */
+function wantSpread() {
+  const host = $('#vHost'); const W = host.clientWidth, H = host.clientHeight;
+  return W >= 2 * H * V.ratio * 0.78 && W >= 720;
+}
+function buildBook(start) {
+  const host = $('#vHost'); if (!host) return;
+  if (V.pf) { try { V.pf.destroy(); } catch (e) { /* ignore */ } V.pf = null; }
+  host.innerHTML = '<div class="v-book" id="vBook"></div>';
+  V.spread = wantSpread();
+  V.rendered = new Map(); V.want = [];
+  V.els = [];
+  const book = $('#vBook');
+  for (let i = 0; i < V.n; i++) {
+    const d = document.createElement('div');
+    d.className = 'pf-page'; d.dataset.pg = i;
+    if (i === 0 || i === V.n - 1) d.dataset.density = 'hard';
+    d.innerHTML = '<div class="pf-sheet"><span class="pf-wait">Page ' + (i + 1) + '</span></div>';
+    book.appendChild(d); V.els.push(d);
+  }
+  V.pf = new window.St.PageFlip(book, {
+    width: 595, height: Math.round(595 / V.ratio), size: 'stretch',
+    minWidth: V.spread ? 1 : host.clientWidth, maxWidth: 4000, minHeight: 40, maxHeight: 6000,
+    autoSize: false, usePortrait: true, showCover: true, startPage: start,
+    drawShadow: true, maxShadowOpacity: 0.45, flippingTime: 650,
+    mobileScrollSupport: false, disableFlipByClick: true, showPageCorners: true, swipeDistance: 30, clickEventForward: true
+  });
+  V.pf.loadFromHTML(V.els);
+  V.pf.on('flip', (e) => onFlip(e.data));
+  V.lastSize = host.clientWidth + 'x' + host.clientHeight;
+  onFlip(V.pf.getCurrentPageIndex());
+}
+function relayout() {
+  if (!V.open || !V.pf) return;
+  const host = $('#vHost'); const size = host.clientWidth + 'x' + host.clientHeight;
+  if (size === V.lastSize) return;
+  V.lastSize = size;
+  if (wantSpread() !== V.spread) { buildBook(V.cur); return; }
+  try { V.pf.update(); } catch (e) { /* ignore */ }
+  queueRender();
+  if (V.z) zoomLayout(true);
+}
+function visiblePages(idx) {
+  if (!V.spread) return [idx];
+  if (idx <= 0) return [0];
+  const left = idx % 2 ? idx : idx - 1;
+  return [left, left + 1].filter((i) => i < V.n);
+}
+function onFlip(idx) {
+  if (!V.open) return;
+  V.cur = Math.max(0, Math.min(V.n - 1, idx | 0));
+  const vis = visiblePages(V.cur);
+  $('#vNum').value = vis[0] + 1; $('#vSlider').value = vis[0] + 1;
+  $('#vOf').textContent = vis.length > 1 ? '\u2013 ' + (vis[1] + 1) + ' of ' + V.n : 'of ' + V.n;
+  $('#vPgW').textContent = vis.length > 1 ? 'Pages' : 'Page';
+  $('#vSection').textContent = sectionFor(vis[vis.length > 1 && vis[0] === 0 ? 1 : 0]) || V.m.subtitle || '';
+  $('#vPrev').disabled = V.cur <= 0; $('#vNext').disabled = vis[vis.length - 1] >= V.n - 1;
+  if (V.id !== 'local') ls('sfp_mpage_' + V.id, String(vis[0] + 1));
+  if (V.panel === 'contents') markContents();
+  if (V.panel === 'pages') markThumbs();
+  queueRender();
+}
+function goPage(i) {
+  if (!V.pf) return;
+  i = Math.max(0, Math.min(V.n - 1, i | 0));
+  if (visiblePages(V.cur).includes(i)) { onFlip(V.cur); flashPage(i); return; }
+  const near = Math.abs(i - V.cur) <= (V.spread ? 3 : 1);
+  if (near) V.pf.flip(i); else { V.pf.turnToPage(i); onFlip(V.pf.getCurrentPageIndex()); }
+  flashPage(i);
+}
+function flashPage(i) { V.flash = i; drawHits(i); setTimeout(() => { if (V.flash === i) V.flash = -1; }, 3200); }
+
+/* rendering pages: one at a time, the pages you can see first */
+function queueRender() {
+  if (!V.pf) return;
+  const vis = visiblePages(V.cur);
+  const lo = vis[0], hi = vis[vis.length - 1];
+  const step = V.spread ? 2 : 1;
+  const order = vis.slice();
+  for (let k = 1; k <= 2; k++) {
+    for (let j = 0; j < step; j++) { order.push(hi + (k - 1) * step + 1 + j); order.push(lo - (k - 1) * step - 1 - j); }
+  }
+  const pages = order.filter((i, n) => i >= 0 && i < V.n && order.indexOf(i) === n);
+  const quick = dprCap() > 1 ? vis.filter((i) => !V.rendered.has(i)).map((i) => ({ i: i, lo: true })) : [];
+  const sharp = V.textDone ? pages : vis;   // read the text first (search, sideways pages), then draw ahead
+  V.want = quick.concat(sharp.map((i) => ({ i: i, lo: false })));
+  if (!V.busy) pumpRender();
+}
+async function pumpRender() {
+  const gen = V.gen; V.busy = true;
+  while (V.open && V.gen === gen && V.want.length) {
+    const job = V.want.shift();
+    try { await renderPage(job.i, gen, job.lo); } catch (e) { if (V.gen === gen) console.warn('page', job.i + 1, e); }
+  }
+  if (V.gen === gen) { V.busy = false; if (V.painted) { V.painted(); V.painted = null; } trimPages(); pumpThumbs(); }
+}
+function trimPages() {
+  const keep = new Set(); const vis = visiblePages(V.cur);
+  for (let i = vis[0] - 6; i <= vis[vis.length - 1] + 6; i++) keep.add(i);
+  V.rendered.forEach((k, i) => {
+    if (keep.has(i)) return;
+    const sh = V.els[i] && V.els[i].querySelector('.pf-sheet');
+    if (sh) { sh.innerHTML = '<span class="pf-wait">Page ' + (i + 1) + '</span>'; }
+    V.rendered.delete(i);
+  });
+}
+async function pageRot(i, page) {
+  const v = V;
+  if (v.override[i] != null) return v.override[i];
+  const hints = v.m.page_rotation || {};
+  if (hints[String(i + 1)] != null) return ((+hints[String(i + 1)]) % 360 + 360) % 360;
+  if (v.rot[i] != null) return v.rot[i];
+  const [x0, y0, x1, y1] = page.view; let w = x1 - x0, h = y1 - y0;
+  if (page.rotate % 180) { const t = w; w = h; h = t; }
+  let r = 0;
+  if (w > h) {
+    try {
+      const t = await textFor(i);
+      if (t.angW > 30 && (t.ang === 90 || t.ang === 270)) r = ((t.ang - page.rotate) % 360 + 360) % 360;
+    } catch (e) { /* no text */ }
+  }
+  v.rot[i] = r; return r;
+}
+const dprCap = () => Math.min(window.devicePixelRatio || 1, 2);
+async function renderPage(i, gen, lo) {
+  const el = V.els[i]; if (!el || !V.pf) return;
+  const box = V.pf.getBoundsRect(); const bw = box.pageWidth, bh = box.height;
+  if (!bw || !bh) return;
+  const page = await V.doc.getPage(i + 1);
+  const rot = await pageRot(i, page);
+  if (V.gen !== gen) return;
+  const rotation = (page.rotate + rot) % 360;
+  const vp1 = page.getViewport({ scale: 1, rotation: rotation });
+  const fit = Math.min(bw / vp1.width, bh / vp1.height);
+  const dpr = lo ? 1 : dprCap();
+  const key = Math.round(bw) + 'x' + Math.round(bh) + '@' + rotation;
+  const had = V.rendered.get(i);
+  if (had && had.k === key && had.dpr >= dpr) return;
+  const vp = page.getViewport({ scale: fit * dpr, rotation: rotation });
+  const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  const ctx = c.getContext('2d', { alpha: false }); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  if (V.gen !== gen || !V.els[i]) return;
+  const sh = el.querySelector('.pf-sheet');
+  sh.style.width = (vp1.width * fit / bw * 100) + '%'; sh.style.height = (vp1.height * fit / bh * 100) + '%';
+  sh.innerHTML = ''; sh.appendChild(c);
+  const hl = document.createElement('div'); hl.className = 'pf-hl'; sh.appendChild(hl);
+  V.rendered.set(i, { k: key, dpr: dpr });
+  drawHits(i);
+  if (!lo) thumbFromCanvas(i, c);
+}
+
+/* text: for search, highlights and spotting sideways pages */
+function textFor(i) {
+  if (!V.text[i]) {
+    const doc = V.doc;
+    V.text[i] = doc.getPage(i + 1).then((p) => p.getTextContent()).then((tc) => {
+      const items = []; let C = ''; const map = []; const angs = {};
+      tc.items.forEach((it) => {
+        if (!it.str || !it.str.trim()) return;
+        const k = items.length; items.push({ s: it.str, t: it.transform, w: it.width, h: it.height });
+        const comp = it.str.toLowerCase().replace(/\s+/g, '');
+        for (let n = 0; n < comp.length; n++) map.push(k);
+        C += comp;
+        const a = ((Math.round(Math.atan2(it.transform[1], it.transform[0]) * 180 / Math.PI / 90) * 90) % 360 + 360) % 360;
+        angs[a] = (angs[a] || 0) + comp.length;
+      });
+      let ang = 0, angW = 0; Object.keys(angs).forEach((a) => { if (angs[a] > angW) { angW = angs[a]; ang = +a; } });
+      return { items: items, C: C, map: map, ang: ang, angW: angW };
+    });
+  }
+  return V.text[i];
+}
+async function extractText(gen) {
+  const v = V;   // this viewer only: stop if it closes or another manual opens
+  await v.firstPaint;   // the page on screen comes first
+  for (let i = 0; i < v.n; i++) {
+    if (V !== v || !v.open || v.gen !== gen) return;
+    try { await textFor(i); } catch (e) { if (V === v) v.text[i] = Promise.resolve({ items: [], C: '', map: [], ang: 0, angW: 0 }); }
+    if (V !== v) return;
+    v.textCount = i + 1;
+    if (v.panel === 'search' && (i % 8 === 7 || i === v.n - 1)) runSearch(true);
+  }
+  if (V !== v) return;
+  v.textDone = true;
+  if (v.panel === 'search') runSearch(true);
+  queueRender();
+}
+function sectionFor(i) {
+  const list = (V.m && V.m.contents) || [];
+  let best = null;
+  list.forEach((c) => { if (!c.h && c.p - 1 <= i && (!best || c.p >= best.p)) best = c; });
+  if (!best) list.forEach((c) => { if (c.p - 1 <= i && (!best || c.p >= best.p)) best = c; });
+  return best ? best.t : '';
+}
+
+/* side panel */
+function setPanel(which) {
+  V.panel = which;
+  const pnl = $('#vPanel'); pnl.hidden = !which;
+  document.querySelectorAll('#viewer [data-panel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.panel === which)));
+  document.querySelectorAll('#viewer [data-ptab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ptab === which)));
+  if (V.io) { V.io.disconnect(); V.io = null; }
+  const body = $('#vPBody');
+  if (!which) { body.innerHTML = ''; return; }
+  if (which === 'search') {
+    body.innerHTML = `<div class="search" style="height:52px">${icon.search}<input id="vQ" type="search" autocomplete="off" placeholder="Part number or description" value="${esc(V.q)}"></div>
+      <div class="small" id="vQS" style="margin:10px 2px"></div><div id="vHits"></div>`;
+    const q = $('#vQ'); let t = null;
+    q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { V.q = q.value; runSearch(); }, 180); });
+    q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); V.q = q.value; runSearch(); const first = $('#vHits [data-go]'); if (first) first.click(); } });
+    $('#vHits').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; goPage(+b.dataset.go); if (window.innerWidth < 1000) setPanel(null); });
+    runSearch(true);
+    if (window.innerWidth >= 700) setTimeout(() => q.focus(), 50);
+  } else if (which === 'contents') {
+    const list = V.m.contents || [];
+    body.innerHTML = list.length ? '<div id="vToc">' + list.map((c) => `<button type="button" class="v-ci${c.h ? ' h' : ' sub'}" data-go="${c.p - 1}"><span>${esc(c.t)}</span><span class="pg">${c.p}</span></button>`).join('') + '</div>'
+      : '<div class="empty">No contents list for this manual yet. Use Search or Pages.</div>';
+    body.onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b) return; goPage(+b.dataset.go); if (window.innerWidth < 1000) setPanel(null); };
+    markContents(true);
+  } else if (which === 'pages') {
+    let h = '<div class="v-thumbs">';
+    for (let i = 0; i < V.n; i++) h += `<button type="button" class="v-th" data-go="${i}" aria-label="Page ${i + 1}"><span class="v-thimg">${V.thumbs[i] ? `<img src="${V.thumbs[i]}" alt="">` : ''}</span>${i + 1}</button>`;
+    body.innerHTML = h + '</div>';
+    body.onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b) return; goPage(+b.dataset.go); if (window.innerWidth < 1000) setPanel(null); };
+    V.io = new IntersectionObserver((ents) => {
+      ents.forEach((en) => { if (en.isIntersecting) { const i = +en.target.dataset.go; if (!V.thumbs[i] && !V.thumbQ.includes(i)) V.thumbQ.push(i); } });
+      pumpThumbs();
+    }, { root: body, rootMargin: '200px' });
+    body.querySelectorAll('.v-th').forEach((b) => V.io.observe(b));
+    markThumbs(true);
+  }
+  if (which !== 'search' && which !== 'contents' && which !== 'pages') body.onclick = null;
+  if (which === 'search') body.onclick = null;
+}
+function markContents(scroll) {
+  const vis = visiblePages(V.cur); const sec = sectionFor(vis[vis.length > 1 && vis[0] === 0 ? 1 : 0]);
+  let cur = null;
+  document.querySelectorAll('#vToc .v-ci').forEach((b) => { const on = !b.classList.contains('h') && b.textContent.indexOf(sec) === 0 && sec; b.setAttribute('aria-current', on ? 'true' : 'false'); if (on) cur = b; });
+  if (scroll && cur) cur.scrollIntoView({ block: 'center' });
+}
+function markThumbs(scroll) {
+  const vis = visiblePages(V.cur); let cur = null;
+  document.querySelectorAll('#vPBody .v-th').forEach((b) => { const on = vis.includes(+b.dataset.go); b.setAttribute('aria-current', String(on)); if (on && !cur) cur = b; });
+  if (scroll && cur) cur.scrollIntoView({ block: 'center' });
+}
+async function pumpThumbs() {
+  if (V.thumbBusy || !V.thumbQ.length) return;
+  const gen = V.gen; V.thumbBusy = true;
+  while (V.open && V.gen === gen && V.thumbQ.length && V.panel === 'pages') {
+    const i = V.thumbQ.shift();
+    if (V.thumbs[i]) continue;
+    try {
+      if (V.ver && V.id !== 'local') {
+        const hit = await caches.open(MCACHE).then((c) => c.match(thumbKey(i))).catch(() => null);
+        if (V.gen !== gen) return;
+        if (hit) { setThumb(i, await hit.blob(), false); continue; }
+      }
+      const page = await V.doc.getPage(i + 1); const rot = await pageRot(i, page);
+      const v1 = page.getViewport({ scale: 1, rotation: (page.rotate + rot) % 360 });
+      const vp = page.getViewport({ scale: 220 / Math.max(v1.width, v1.height), rotation: (page.rotate + rot) % 360 });
+      const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      const ctx = c.getContext('2d', { alpha: false }); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.7));
+      if (V.gen !== gen) return;
+      setThumb(i, blob, true);
+    } catch (e) { /* skip this one */ }
+  }
+  if (V.gen === gen) V.thumbBusy = false;
+}
+async function saveCover(gen) {
+  try {
+    const page = await V.doc.getPage(1); const v1 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: 360 / v1.width });
+    const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    const ctx = c.getContext('2d', { alpha: false }); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    if (V.gen === gen) ls('sfp_mcover_' + V.id, c.toDataURL('image/jpeg', 0.72));
+  } catch (e) { /* the list just shows the plain cover */ }
+}
+
+/* search: finds part numbers and words, ignoring spaces, and marks them on the page */
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+async function runSearch(quiet) {
+  if (!V.open) return;
+  const st = $('#vQS'), out = $('#vHits'); if (!st || !out) return;
+  const tok = V.searchTok = (V.searchTok || 0) + 1;
+  const q = String(V.q || '').trim();
+  const qc = q.toLowerCase().replace(/\s+/g, '');
+  V.hits = new Map();
+  if (qc.length < 2) {
+    out.innerHTML = '';
+    st.textContent = V.textDone ? 'Type a part number (e.g. 6121.10.020) or a word like "spring".' : 'Getting the pages ready to search… ' + V.textCount + ' of ' + V.n;
+    V.rendered.forEach((k, i) => drawHits(i));
+    return;
+  }
+  const res = [];
+  for (let i = 0; i < V.textCount; i++) {
+    let t; try { t = await V.text[i]; } catch (e) { continue; }
+    if (!t || !t.C) continue;
+    const hitItems = new Set(); let from = 0, n = 0;
+    for (;;) { const at = t.C.indexOf(qc, from); if (at < 0) break; n++; for (let k = at; k < at + qc.length; k++) hitItems.add(t.map[k]); from = at + 1; }
+    if (n) res.push({ i: i, n: n, t: t, items: Array.from(hitItems) });
+  }
+  if (tok !== V.searchTok || !V.open) return;
+  res.forEach((r) => V.hits.set(r.i, r.items));
+  if (tok !== V.searchTok || !V.open) return;   // a newer search started
+  const rx = new RegExp(qc.split('').map(reEsc).join('\\s*'), 'ig');
+  const total = res.reduce((s, r) => s + r.n, 0);
+  st.textContent = !res.length && !V.textDone ? 'Reading the pages… ' + V.textCount + ' of ' + V.n
+    : (res.length ? total + (total === 1 ? ' match' : ' matches') + ' on ' + res.length + (res.length === 1 ? ' page' : ' pages') : 'Nothing found for "' + q + '"') +
+      (V.textDone ? '' : ' so far · reading page ' + V.textCount + ' of ' + V.n);
+  out.innerHTML = res.slice(0, 120).map((r) => {
+    const lines = r.items.slice(0, 3).map((k) => esc(rowText(r.t, k)).replace(rx, (m) => '<mark>' + m + '</mark>'));
+    return `<button type="button" class="v-hit" data-go="${r.i}"><b>Page ${r.i + 1}${r.n > 1 ? ' \u00b7 ' + r.n + ' matches' : ''}</b><span class="sec">${esc(sectionFor(r.i))}</span>${lines.map((l) => `<span class="v-snip">${l}</span>`).join('')}</button>`;
+  }).join('');
+  V.rendered.forEach((k, i) => drawHits(i));
+  if (V.z) drawZoomHits();
+  if (!quiet && res.length && !res.some((r) => visiblePages(V.cur).includes(r.i))) { /* leave the page where it is until a result is tapped */ }
+}
+function rowText(t, k) {
+  const it = t.items[k]; const a = it.t; const horiz = Math.abs(a[0]) >= Math.abs(a[1]);
+  const base = horiz ? a[5] : a[4]; const tol = Math.max(2, (it.h || Math.hypot(a[2], a[3])) * 0.45);
+  const row = t.items.filter((x) => { const b = x.t; const same = (Math.abs(b[0]) >= Math.abs(b[1])) === horiz; return same && Math.abs((horiz ? b[5] : b[4]) - base) < tol; });
+  row.sort((p, q) => horiz ? p.t[4] - q.t[4] : (a[1] > 0 ? p.t[5] - q.t[5] : q.t[5] - p.t[5]));
+  // drop the scanned tick-column noise ("• -fC ,tc *") so the line reads as part, ref, qty, description
+  const s = row.map((x) => x.s.trim()).join(' ').split(/\s+/).filter((w) => !/^[^A-Za-z0-9]*[A-Za-z]{0,2}[^A-Za-z0-9]*$/.test(w) || /^\d/.test(w)).join(' ');
+  return s.length > 110 ? s.slice(0, 107) + '…' : s;
+}
+function hitRects(i, page, rotation) {
+  const items = V.hits.get(i); if (!items || !items.length) return [];
+  return V.text[i].then((t) => {
+    const vp = page.getViewport({ scale: 1, rotation: rotation });
+    return items.map((k) => {
+      const it = t.items[k]; const [a, b, c, d, e, f] = it.t;
+      const la = Math.hypot(a, b) || 1, lc = Math.hypot(c, d) || 1;
+      const ux = a / la, uy = b / la, vx = c / lc, vy = d / lc;
+      const w = it.w || 0, h = it.h || lc, dn = h * 0.25;
+      const pts = [[e - vx * dn, f - vy * dn], [e + ux * w - vx * dn, f + uy * w - vy * dn], [e + vx * h, f + vy * h], [e + ux * w + vx * h, f + uy * w + vy * h]]
+        .map((p) => vp.convertToViewportPoint(p[0], p[1]));
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+      return { x: x0 / vp.width * 100, y: y0 / vp.height * 100, w: (x1 - x0) / vp.width * 100, h: (y1 - y0) / vp.height * 100 };
+    });
+  });
+}
+async function paintHits(layer, i) {
+  if (!layer) return;
+  const items = V.hits.get(i);
+  if (!items || !items.length) { layer.innerHTML = ''; layer.classList.remove('flash'); return; }
+  const page = await V.doc.getPage(i + 1); const rot = await pageRot(i, page);
+  const rects = await hitRects(i, page, (page.rotate + rot) % 360);
+  layer.innerHTML = rects.map((r) => `<i style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%;width:${r.w.toFixed(2)}%;height:${r.h.toFixed(2)}%"></i>`).join('');
+  layer.classList.toggle('flash', V.flash === i);
+}
+function drawHits(i) { const el = V.els && V.els[i]; if (el) paintHits(el.querySelector('.pf-hl'), i).catch(() => {}); }
+function drawZoomHits() { if (V.z) paintHits($('#zSheet .pf-hl'), V.z.i).catch(() => {}); }
+
+/* zoom: pinch, drag, double-tap, mouse wheel */
+function wireZoom() {
+  const area = $('#zArea');
+  $('#zBack').addEventListener('click', closeZoom);
+  $('#zPrev').addEventListener('click', () => zoomPage(-1));
+  $('#zNext').addEventListener('click', () => zoomPage(1));
+  $('#zIn').addEventListener('click', () => zoomBy(1.5));
+  $('#zOut').addEventListener('click', () => zoomBy(1 / 1.5));
+  $('#zFit').addEventListener('click', () => { if (V.z) { V.z.s = 1; zoomClamp(true); zoomApply(); } });
+  $('#zRot').addEventListener('click', async () => {
+    if (!V.z) return; const i = V.z.i;
+    const page = await V.doc.getPage(i + 1); const r = await pageRot(i, page);
+    V.override[i] = (r + 90) % 360; V.rendered.delete(i); queueRender(); openZoom(i);
+    if (V.id !== 'local') ls('sfp_mrot_' + V.id, JSON.stringify(V.override));   // this device remembers the turned page
+  });
+  const P = new Map(); let g = null;
+  const local = (e) => { const r = area.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  area.addEventListener('pointerdown', (e) => {
+    if (!V.z) return; area.setPointerCapture(e.pointerId);
+    P.set(e.pointerId, local(e));
+    const z = V.z; const pts = Array.from(P.values());
+    if (pts.length >= 2) g = { pinch: true, d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1, m: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }, s: z.s, x: z.x, y: z.y };
+    else g = { pinch: false, p: pts[0], x: z.x, y: z.y, t: Date.now(), moved: 0 };
+  });
+  area.addEventListener('pointermove', (e) => {
+    if (!V.z || !P.has(e.pointerId) || !g) return;
+    P.set(e.pointerId, local(e)); const z = V.z; const pts = Array.from(P.values());
+    if (g.pinch && pts.length >= 2) {
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1; const m = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const s = Math.max(1, Math.min(8, g.s * d / g.d));
+      z.x = m.x - (g.m.x - g.x) * s / g.s; z.y = m.y - (g.m.y - g.y) * s / g.s; z.s = s;
+      zoomClamp(false); zoomApply();
+    } else if (!g.pinch) {
+      const p = pts[0]; g.moved = Math.max(g.moved, Math.hypot(p.x - g.p.x, p.y - g.p.y));
+      z.x = g.x + p.x - g.p.x; z.y = g.y + p.y - g.p.y; zoomClamp(false); zoomApply();
+    }
+  });
+  const end = (e) => {
+    if (!P.has(e.pointerId)) return;
+    const p = P.get(e.pointerId); P.delete(e.pointerId);
+    if (!V.z) return;
+    if (P.size === 1) { const q = Array.from(P.values())[0]; g = { pinch: false, p: q, x: V.z.x, y: V.z.y, t: Date.now(), moved: 99 }; return; }
+    if (P.size) return;
+    if (g && !g.pinch && g.moved < 10 && Date.now() - g.t < 300) {
+      const now = Date.now();
+      if (V.z.tap && now - V.z.tap.t < 380 && Math.hypot(V.z.tap.x - p.x, V.z.tap.y - p.y) < 40) { V.z.tap = null; zoomAt(V.z.s > 1.2 ? 1 / V.z.s : 2.5 / V.z.s, p.x, p.y); }
+      else V.z.tap = { t: now, x: p.x, y: p.y };
+    }
+    g = null; zoomClamp(true); zoomApply(); zoomHiRes();
+  };
+  area.addEventListener('pointerup', end); area.addEventListener('pointercancel', end);
+  area.addEventListener('wheel', (e) => { if (!V.z) return; e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)), p.x, p.y); }, { passive: false });
+}
+async function openZoom(i, at) {
+  if (!V.doc) return;
+  i = Math.max(0, Math.min(V.n - 1, i | 0));
+  $('#vZoom').hidden = false;
+  V.z = { i: i, s: 1, x: 0, y: 0, q: 0, tap: null, gen: (V.z ? V.z.gen + 1 : 1), page: null, rotation: 0, baseW: 0, baseH: 0 };
+  const z = V.z;
+  $('#zTitle').textContent = 'Page ' + (i + 1) + ' of ' + V.n; $('#zSec').textContent = sectionFor(i);
+  $('#zPrev').disabled = i <= 0; $('#zNext').disabled = i >= V.n - 1;
+  $('#zSheet').innerHTML = '<span class="pf-wait">Page ' + (i + 1) + '</span>';
+  const page = await V.doc.getPage(i + 1); const rot = await pageRot(i, page);
+  if (V.z !== z) return;
+  z.page = page; z.rotation = (page.rotate + rot) % 360;
+  zoomLayout(false);
+  if (at && at.s) {
+    const r = $('#zArea').getBoundingClientRect();
+    zoomAt(at.s, Math.max(0, Math.min(r.width, at.x - r.left)), Math.max(0, Math.min(r.height, at.y - r.top)), true);
+  }
+  zoomHiRes(true);
+}
+function closeZoom() { V.z = null; const zz = $('#vZoom'); if (zz) zz.hidden = true; const sh = $('#zSheet'); if (sh) sh.innerHTML = ''; }
+function zoomPage(d) { if (!V.z) return; const i = V.z.i + d; if (i < 0 || i >= V.n) return; openZoom(i); if (V.pf && !visiblePages(V.cur).includes(i)) { V.pf.turnToPage(i); onFlip(V.pf.getCurrentPageIndex()); } }
+function zoomLayout(keep) {
+  const z = V.z; if (!z || !z.page) return;
+  const area = $('#zArea'); const AW = area.clientWidth, AH = area.clientHeight;
+  const v1 = z.page.getViewport({ scale: 1, rotation: z.rotation });
+  const fit = Math.min(AW / v1.width, AH / v1.height) * 0.97;
+  const old = z.baseW;
+  z.baseW = v1.width * fit; z.baseH = v1.height * fit; z.fit = fit;
+  const sh = $('#zSheet'); sh.style.width = z.baseW + 'px'; sh.style.height = z.baseH + 'px';
+  if (!keep || !old) { z.s = 1; }
+  zoomClamp(true); zoomApply();
+  if (keep && old && Math.abs(old - z.baseW) > 2) { z.q = 0; zoomHiRes(true); }
+}
+function zoomClamp(center) {
+  const z = V.z; if (!z) return;
+  const area = $('#zArea'); const AW = area.clientWidth, AH = area.clientHeight;
+  const sw = z.baseW * z.s, shh = z.baseH * z.s;
+  if (sw <= AW) z.x = (AW - sw) / 2; else z.x = Math.min(0, Math.max(AW - sw, z.x));
+  if (shh <= AH) z.y = (AH - shh) / 2; else z.y = Math.min(0, Math.max(AH - shh, z.y));
+  if (center && z.s === 1) { z.x = (AW - sw) / 2; z.y = (AH - shh) / 2; }
+}
+function zoomApply() { const z = V.z; if (!z) return; $('#zSheet').style.transform = 'translate(' + z.x.toFixed(1) + 'px,' + z.y.toFixed(1) + 'px) scale(' + z.s.toFixed(4) + ')'; }
+function zoomAt(f, px, py, noRender) {
+  const z = V.z; if (!z) return;
+  const s = Math.max(1, Math.min(8, z.s * f)); const k = s / z.s;
+  z.x = px - (px - z.x) * k; z.y = py - (py - z.y) * k; z.s = s;
+  zoomClamp(false); zoomApply();
+  if (!noRender) { clearTimeout(z.hr); z.hr = setTimeout(() => zoomHiRes(), 220); }
+}
+function zoomBy(f) { const a = $('#zArea'); zoomAt(f, a.clientWidth / 2, a.clientHeight / 2); }
+async function zoomHiRes(force) {
+  const z = V.z; if (!z || !z.page) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const capQ = Math.sqrt(14e6 / Math.max(1, z.baseW * z.baseH * dpr * dpr));
+  const q = Math.max(1, Math.min(z.s, capQ));
+  if (!force && q <= z.q * 1.15) return;
+  z.q = q;
+  const vp = z.page.getViewport({ scale: z.fit * q * dpr, rotation: z.rotation });
+  const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  const ctx = c.getContext('2d', { alpha: false }); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  try { await z.page.render({ canvasContext: ctx, viewport: vp }).promise; } catch (e) { return; }
+  if (V.z !== z) return;
+  const sh = $('#zSheet'); const old = sh.querySelector('.pf-hl');
+  sh.innerHTML = ''; sh.appendChild(c);
+  const hl = old || document.createElement('div'); hl.className = 'pf-hl'; sh.appendChild(hl);
+  drawZoomHits();
+}
+
 /* ---------------------------- sign in ------------------------------ */
 function liveReady() { return !!(window.supabase && CONFIG.SUPABASE_KEY && !/^PASTE_/.test(CONFIG.SUPABASE_KEY)); }
 function renderSignIn(msg) {
@@ -1156,9 +2141,19 @@ function route() {
   const i = h.indexOf('/');
   const view = i < 0 ? h : h.slice(0, i), arg = i < 0 ? '' : h.slice(i + 1);
   const prev = S.view;
-  S.view = ['trucks', 'order', 'orders', 'stores', 'upload', 'production'].includes(view) ? view : 'trucks';
+  S.prevHash = S.curHash; S.curHash = location.hash;
+  S.view = ['trucks', 'order', 'orders', 'stores', 'upload', 'production', 'manuals', 'manual'].includes(view) ? view : 'trucks';
   updateTabs();
-  if (S.view === 'production') renderProduction();
+  if (S.view !== 'manual') closeViewer();
+  if (S.view === 'manual') {
+    if (prev !== 'manual') S.manualFrom = prev && prev !== 'signin' ? S.prevHash : '';
+    if (!prev || prev === 'signin' || prev === 'manual' && !app.firstElementChild) renderManuals();
+    const parts = arg.split('/');
+    openViewer(parts[0], parseInt(parts[1], 10) || 0);
+    return;
+  }
+  if (S.view === 'manuals') renderManuals();
+  else if (S.view === 'production') renderProduction();
   else if (S.view === 'upload') renderUpload();
   else if (S.view === 'order') renderOrder(arg);
   else if (S.view === 'orders') renderOrders();
@@ -1170,6 +2165,7 @@ async function begin() {
   $('#tabs').hidden = false; $('#outBtn').hidden = false;
   $('#outBtn').textContent = S.mode === 'live' ? 'Sign out' : 'Exit demo';
   app.innerHTML = '<p class="lede">Loading trucks…</p>';
+  refreshManuals();
   await Promise.all([refreshTrucks(), refreshOrders()]);
   S.timers.forEach(clearInterval);
   S.timers = [
@@ -1196,6 +2192,7 @@ $('#outBtn').addEventListener('click', async () => {
   S.timers.forEach(clearInterval); S.timers = [];
   if (S.mode === 'live') { if (S.channel) S.sb.removeChannel(S.channel); await S.sb.auth.signOut(); }
   else { ls('sfp_demo_trucks', null); ls(demo.key, null); }
+  closeViewer(); MAN.list = []; MAN.loaded = false; MAN.err = null; MAN.local = null;
   ls('sfp_mode', null); S.mode = null; S.trucks = []; S.orders = []; S.knownIds = null;
   history.replaceState(null, '', location.pathname + location.search);
   renderSignIn();
